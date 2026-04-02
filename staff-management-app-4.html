@@ -1,0 +1,3661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StaffHub — Staff Management Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f1117;
+    --paper: #f8f6f1;
+    --cream: #f0ede4;
+    --accent: #2c5f2e;
+    --accent-light: #4a8f4d;
+    --gold: #c9a84c;
+    --gold-light: #e8cc80;
+    --muted: #7a7569;
+    --border: #ddd9ce;
+    --white: #ffffff;
+    --danger: #c0392b;
+    --info: #2980b9;
+    --shadow: 0 2px 20px rgba(15,17,23,0.08);
+    --shadow-lg: 0 8px 40px rgba(15,17,23,0.14);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+  #login-screen::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(44,95,46,0.3) 0%, transparent 70%);
+    top: -100px; right: -100px;
+  }
+  #login-screen::after {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(201,168,76,0.15) 0%, transparent 70%);
+    bottom: -50px; left: -50px;
+  }
+  .login-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 48px;
+    width: 420px;
+    position: relative;
+    z-index: 1;
+    box-shadow: var(--shadow-lg);
+  }
+  .login-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .logo-mark {
+    width: 44px; height: 44px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-size: 20px;
+  }
+  .login-logo h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: var(--ink);
+  }
+  .login-logo span { color: var(--accent); }
+  .login-subtitle {
+    color: var(--muted);
+    margin-bottom: 32px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .portal-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    background: var(--cream);
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .portal-tab {
+    flex: 1;
+    padding: 8px;
+    text-align: center;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 13px;
+    transition: all 0.2s;
+    color: var(--muted);
+    border: none;
+    background: transparent;
+  }
+  .portal-tab.active {
+    background: var(--white);
+    color: var(--accent);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--white);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--accent);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    width: 100%;
+    justify-content: center;
+    padding: 12px;
+  }
+  .btn-primary:hover { background: var(--accent-light); }
+  .btn-secondary {
+    background: var(--cream);
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+  }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-gold {
+    background: var(--gold);
+    color: var(--ink);
+  }
+  .btn-gold:hover { background: var(--gold-light); }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .login-hint {
+    margin-top: 16px;
+    padding: 12px;
+    background: var(--cream);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ── APP SHELL ── */
+  #app { display: none; flex-direction: column; min-height: 100vh; }
+  #app.visible { display: flex; }
+
+  .topbar {
+    background: var(--ink);
+    color: white;
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+  .topbar-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .topbar-logo .dot { color: var(--gold); }
+  .portal-badge {
+    background: var(--accent);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .portal-badge.staff-badge { background: var(--gold); color: var(--ink); }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .user-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.1);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+  }
+  .avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+  }
+  .avatar.gold-av { background: var(--gold); color: var(--ink); }
+
+  /* ── LAYOUT ── */
+  .app-body { display: flex; flex: 1; }
+
+  .sidebar {
+    width: 220px;
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    padding: 20px 12px;
+    flex-shrink: 0;
+  }
+  .sidebar-section {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    padding: 0 8px;
+    margin-bottom: 8px;
+    margin-top: 20px;
+  }
+  .sidebar-section:first-child { margin-top: 0; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: var(--cream); color: var(--ink); }
+  .nav-item.active { background: var(--accent); color: white; }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+  .badge-count {
+    margin-left: auto;
+    background: var(--gold);
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 10px;
+  }
+
+  /* ── MAIN CONTENT ── */
+  .main-content {
+    flex: 1;
+    padding: 28px 32px;
+    overflow-y: auto;
+    max-height: calc(100vh - 60px);
+  }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .page-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  /* ── STATS ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+  }
+  .stat-card:nth-child(2)::before { background: var(--gold); }
+  .stat-card:nth-child(3)::before { background: var(--info); }
+  .stat-card:nth-child(4)::before { background: var(--danger); }
+  .stat-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .stat-icon { font-size: 24px; margin-bottom: 12px; }
+
+  /* ── MEETING NOTES ── */
+  .template-picker {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .template-card {
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .template-card:hover { border-color: var(--accent-light); background: var(--cream); }
+  .template-card.selected { border-color: var(--accent); background: rgba(44,95,46,0.05); }
+  .template-card .t-icon { font-size: 24px; margin-bottom: 8px; }
+  .template-card .t-name { font-weight: 600; font-size: 13px; color: var(--ink); }
+  .template-card .t-desc { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .notes-editor {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .editor-toolbar {
+    background: var(--cream);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .editor-btn {
+    padding: 4px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: white;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    color: var(--ink);
+    transition: background 0.15s;
+  }
+  .editor-btn:hover { background: var(--border); }
+  .editor-area {
+    width: 100%;
+    min-height: 280px;
+    padding: 16px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ink);
+    resize: vertical;
+    outline: none;
+    background: white;
+  }
+
+  /* ── DOCUMENTS LIST ── */
+  .doc-list { display: flex; flex-direction: column; gap: 10px; }
+  .doc-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: border-color 0.15s;
+  }
+  .doc-item:hover { border-color: var(--accent-light); }
+  .doc-icon {
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .doc-icon.gdoc { background: #e8f0fe; }
+  .doc-icon.pdf { background: #fce8e6; }
+  .doc-icon.meet { background: #e6f4ea; }
+  .doc-info { flex: 1; min-width: 0; }
+  .doc-name { font-weight: 600; font-size: 14px; color: var(--ink); }
+  .doc-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .doc-actions { display: flex; gap: 8px; align-items: center; }
+  .sign-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .sign-badge.signed { background: #e6f4ea; color: #1e7e34; }
+  .sign-badge.pending { background: #fff3cd; color: #856404; }
+  .sign-badge.required { background: #f8d7da; color: #721c24; }
+
+  /* ── STAFF TABLE ── */
+  .staff-table { width: 100%; border-collapse: collapse; }
+  .staff-table th {
+    text-align: left;
+    padding: 10px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+  }
+  .staff-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .staff-table tr:last-child td { border-bottom: none; }
+  .staff-table tr:hover td { background: var(--cream); }
+  .staff-name { display: flex; align-items: center; gap: 10px; }
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #28a745;
+    display: inline-block;
+  }
+  .status-dot.inactive { background: var(--muted); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(15,17,23,0.6);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(2px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 32px;
+    width: 520px;
+    max-width: 95vw;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    margin-bottom: 6px;
+  }
+  .modal-subtitle { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+  /* ── SIGN OFF ── */
+  .signoff-doc {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .signoff-doc.signed { border-color: #28a745; background: rgba(40,167,69,0.03); }
+  .signoff-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .signoff-doc h4 { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .signoff-doc p { font-size: 12px; color: var(--muted); }
+  .signoff-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .signoff-check input[type=checkbox] {
+    width: 18px; height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--ink);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    z-index: 300;
+    display: flex; align-items: center; gap: 10px;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success::before { content: '✅'; }
+  .toast.info::before { content: '📎'; }
+  .toast.drive::before { content: '📁'; }
+
+  /* ── GOOGLE DRIVE INTEGRATION ── */
+  .gdrive-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--cream);
+    border-radius: 10px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+  .gdrive-icon { font-size: 24px; }
+  .gdrive-info { flex: 1; }
+  .gdrive-info strong { font-size: 13px; }
+  .gdrive-info span { font-size: 12px; color: var(--muted); display: block; }
+  .gdrive-connected { color: #28a745; font-size: 12px; font-weight: 600; }
+
+  /* ── SEARCH ── */
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    max-width: 400px;
+  }
+  .search-bar input {
+    border: none;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    flex: 1;
+    background: transparent;
+  }
+
+  /* ── TABS ── */
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .tab {
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.15s;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── ROSTER / AVAILABILITY ── */
+  .week-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .week-nav button {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--ink);
+    transition: background 0.15s;
+  }
+  .week-nav button:hover { background: var(--cream); }
+  .week-label {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--ink);
+    flex: 1;
+    text-align: center;
+  }
+  .roster-grid {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .roster-grid th {
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+  }
+  .roster-grid th.day-header {
+    background: var(--ink);
+    color: white;
+    font-size: 12px;
+    padding: 12px 8px;
+  }
+  .roster-grid th.day-header.today-col {
+    background: var(--accent);
+  }
+  .roster-grid th.seg-header {
+    background: var(--cream);
+    font-size: 10px;
+    padding: 6px 4px;
+    border-right: 1px solid var(--border);
+  }
+  .roster-grid td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    text-align: center;
+    vertical-align: middle;
+  }
+  .roster-grid td:last-child { border-right: none; }
+  .roster-grid tr:last-child td { border-bottom: none; }
+  .roster-grid tr:hover td { background: rgba(44,95,46,0.02); }
+  .roster-name-cell {
+    text-align: left !important;
+    padding: 10px 14px !important;
+    min-width: 140px;
+  }
+  .roster-name-inner { display: flex; align-items: center; gap: 8px; }
+  .roster-name-inner .rname { font-weight: 600; font-size: 13px; }
+  .roster-name-inner .rrole { font-size: 11px; color: var(--muted); }
+
+  /* Segment checkbox pill */
+  .seg-cell { position: relative; }
+  .seg-cb {
+    display: none;
+  }
+  .seg-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.15s;
+    background: white;
+  }
+  .seg-label:hover { border-color: var(--accent-light); background: rgba(44,95,46,0.06); }
+  .seg-cb:checked + .seg-label {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+    box-shadow: 0 2px 6px rgba(44,95,46,0.3);
+  }
+  /* Segment colour coding */
+  .seg-cb.seg-morn:checked + .seg-label { background: #f59e0b; border-color: #f59e0b; }
+  .seg-cb.seg-arvo:checked + .seg-label { background: var(--info); border-color: var(--info); }
+  .seg-cb.seg-night:checked + .seg-label { background: #6366f1; border-color: #6366f1; }
+
+  .seg-total-cell {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    min-width: 50px;
+  }
+  .seg-total-cell span {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    color: var(--muted);
+    display: block;
+    font-weight: 500;
+  }
+
+  /* Day totals row */
+  .roster-totals-row td {
+    background: var(--cream) !important;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--accent);
+    padding: 8px !important;
+  }
+
+  /* Legend */
+  .seg-legend {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .seg-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .seg-legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+  }
+  .sd-morn { background: #f59e0b; }
+  .sd-arvo { background: var(--info); }
+  .sd-night { background: #6366f1; }
+
+  /* Summary table */
+  .summary-table { width: 100%; border-collapse: collapse; }
+  .summary-table th {
+    padding: 10px 12px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+  }
+  .summary-table th:first-child { text-align: left; }
+  .summary-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    font-size: 13px;
+  }
+  .summary-table td:first-child { text-align: left; }
+  .summary-table tr:last-child td { border-bottom: none; }
+  .summary-table tr:hover td { background: var(--cream); }
+  .seg-pip {
+    display: inline-flex;
+    width: 22px; height: 22px;
+    border-radius: 5px;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    margin: 0 1px;
+  }
+  .pip-morn { background: #f59e0b; }
+  .pip-arvo { background: var(--info); }
+  .pip-night { background: #6366f1; }
+  .pip-off { background: var(--border); color: var(--muted); }
+  .week-total-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ink);
+    color: white;
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* ── SCHEDULE GRID ── */
+  .sched-grid-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+  }
+  .sched-grid-table th {
+    padding: 10px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: white;
+    background: var(--ink);
+    border-right: 1px solid rgba(255,255,255,0.1);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .sched-grid-table th:first-child { text-align: left; background: var(--ink); min-width: 130px; }
+  .sched-grid-table th.today-th { background: var(--accent); }
+  .sched-grid-table td {
+    padding: 0;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .sched-grid-table td:last-child { border-right: none; }
+  .sched-grid-table .seg-row-label {
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--cream);
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+  }
+  .sched-cb-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 4px;
+    transition: background 0.15s;
+  }
+  .sched-cb-wrap:hover { background: rgba(44,95,46,0.05); }
+  .sched-cb-wrap.today-col { background: rgba(44,95,46,0.03); }
+  .sched-checkbox {
+    width: 22px; height: 22px;
+    cursor: pointer;
+    accent-color: var(--accent);
+    transition: transform 0.1s;
+  }
+  .sched-checkbox.morn { accent-color: #f59e0b; }
+  .sched-checkbox.arvo { accent-color: #2980b9; }
+  .sched-checkbox.night { accent-color: #6366f1; }
+  .sched-checkbox:checked { transform: scale(1.15); }
+  .sched-total-cell {
+    padding: 8px 12px;
+    text-align: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(44,95,46,0.04);
+    border-left: 2px solid var(--accent);
+    min-width: 60px;
+  }
+  .sched-total-label {
+    padding: 6px 12px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    background: rgba(44,95,46,0.04);
+    border-left: 2px solid var(--accent);
+  }
+  .day-sum-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .day-sum-card.has-shifts { border-color: var(--accent-light); }
+  .day-sum-card.is-today { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(44,95,46,0.15); }
+  .day-sum-card .day-name { font-weight: 700; font-size: 12px; margin-bottom: 4px; }
+  .day-sum-card .day-date { font-size: 10px; color: var(--muted); margin-bottom:8px; }
+  .day-sum-card .shift-pips { display:flex; flex-direction:column; gap:3px; align-items:center; }
+  .shift-pip { font-size: 11px; font-weight:600; padding: 2px 8px; border-radius: 10px; width:100%; text-align:center; }
+  .shift-pip.morn { background:#fff3cd; color:#856404; }
+  .shift-pip.arvo { background:#cce5ff; color:#004085; }
+  .shift-pip.night { background:#e2d9f3; color:#4a235a; }
+  .shift-pip.off { background:var(--cream); color:var(--muted); }
+  /* Admin per-staff grid card */
+  .staff-sched-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .staff-sched-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+  }
+  .staff-sched-card-name { font-weight:700; font-size:15px; display:flex; align-items:center; gap:10px; }
+  .staff-sched-card-name .role-tag { font-size:11px; font-weight:500; color:var(--muted); }
+  .week-total-chip {
+    background: var(--ink);
+    color: white;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .week-total-chip.zero { background: var(--border); color: var(--muted); }
+  .cat-block {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .cat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .cat-header:hover { background: var(--border); }
+  .cat-header-left { display: flex; align-items: center; gap: 10px; }
+  .cat-emoji { font-size: 20px; }
+  .cat-name { font-weight: 700; font-size: 15px; }
+  .cat-progress-wrap { display: flex; align-items: center; gap: 10px; }
+  .cat-progress-bar {
+    width: 100px; height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .cat-progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.3s;
+  }
+  .cat-progress-text { font-size: 12px; font-weight: 600; color: var(--muted); min-width: 36px; }
+  .cat-chevron { font-size: 12px; color: var(--muted); transition: transform 0.2s; }
+  .cat-chevron.open { transform: rotate(180deg); }
+  .cat-items { padding: 8px 0; display: block; }
+  .cat-items.collapsed { display: none; }
+
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .checklist-item:last-child { border-bottom: none; }
+  .checklist-item:hover { background: var(--cream); }
+  .checklist-item.done { opacity: 0.6; }
+  .cl-check {
+    width: 20px; height: 20px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .cl-body { flex: 1; min-width: 0; }
+  .cl-title {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .checklist-item.done .cl-title { text-decoration: line-through; color: var(--muted); }
+  .cl-desc { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+  .cl-meta { display: flex; gap: 8px; align-items: center; margin-top: 5px; flex-wrap: wrap; }
+  .cl-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .cl-badge.priority-high { background: #fde8e8; color: #c0392b; }
+  .cl-badge.priority-med  { background: #fff3cd; color: #856404; }
+  .cl-badge.priority-low  { background: #e6f4ea; color: #1e7e34; }
+  .cl-badge.due-soon { background: #fde8e8; color: #c0392b; }
+  .cl-badge.cat-tag { background: var(--cream); color: var(--muted); border: 1px solid var(--border); }
+  .cl-due { font-size: 11px; color: var(--muted); }
+
+  /* Admin checklist management */
+  .admin-cat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .admin-cat-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+  }
+  .admin-cat-card-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+  .admin-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .admin-item-row:last-child { border-bottom: none; }
+  .admin-item-info { flex: 1; min-width: 0; }
+  .admin-item-name { font-weight: 600; font-size: 13px; }
+  .admin-item-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .admin-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .icon-btn {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    transition: background 0.15s;
+  }
+  .icon-btn:hover { background: var(--cream); }
+  .icon-btn.danger:hover { background: #fde8e8; border-color: #f5c6cb; }
+  .add-item-row {
+    padding: 10px 18px;
+    background: rgba(44,95,46,0.02);
+    border-top: 1px dashed var(--border);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .add-item-row input {
+    flex: 1;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+    background: white;
+  }
+  .add-item-row input:focus { border-color: var(--accent); }
+  .completion-ring {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .template-picker { grid-template-columns: repeat(2,1fr); }
+    .sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-mark">📋</div>
+      <h1>Staff<span>Hub</span></h1>
+    </div>
+    <p class="login-subtitle">Your all-in-one staff management and document portal.</p>
+    <div class="portal-tabs">
+      <button class="portal-tab active" onclick="switchLoginTab('admin')">🔐 Admin Portal</button>
+      <button class="portal-tab" onclick="switchLoginTab('staff')">👤 Staff Portal</button>
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="your@email.com" value="admin@staffhub.com">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-password" placeholder="••••••••" value="password">
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()">Sign In →</button>
+    <div class="login-hint">
+      <strong>Demo credentials:</strong><br>
+      Admin: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="08696c656166487b7c696e6e607d6a266b6765">[email&#160;protected]</a> / password<br>
+      Staff: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="4734332621210734332621212f32256924282a">[email&#160;protected]</a> / password
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN APP ══════════════ -->
+<div id="app">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">📋 Staff<span class="dot">Hub</span></div>
+      <span class="portal-badge" id="portal-badge-text">Admin Portal</span>
+    </div>
+    <div class="topbar-right">
+      <div class="user-pill">
+        <div class="avatar" id="user-avatar">AD</div>
+        <span id="user-name">Admin</span>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <!-- admin nav -->
+      <div id="admin-nav">
+        <div class="sidebar-section">Overview</div>
+        <div class="nav-item active" onclick="showPage('dashboard')">
+          <span class="icon">🏠</span> Dashboard
+        </div>
+        <div class="sidebar-section">Meetings</div>
+        <div class="nav-item" onclick="showPage('new-meeting')">
+          <span class="icon">✍️</span> New Meeting Notes
+        </div>
+        <div class="nav-item" onclick="showPage('all-meetings')">
+          <span class="icon">📋</span> All Meetings
+        </div>
+        <div class="nav-item" onclick="showPage('templates')">
+          <span class="icon">📐</span> Templates
+        </div>
+        <div class="sidebar-section">Documents</div>
+        <div class="nav-item" onclick="showPage('drive')">
+          <span class="icon">📁</span> Google Drive
+        </div>
+        <div class="nav-item" onclick="showPage('sign-offs')">
+          <span class="icon">✅</span> Sign-off Tracker
+          <span class="badge-count" id="pending-badge">3</span>
+        </div>
+        <div class="sidebar-section">Staff</div>
+        <div class="nav-item" onclick="showPage('staff-list')">
+          <span class="icon">👥</span> Staff Directory
+        </div>
+        <div class="sidebar-section">Roster</div>
+        <div class="nav-item" onclick="showPage('roster-admin')">
+          <span class="icon">🗓️</span> Weekly Roster
+        </div>
+        <div class="nav-item" onclick="showPage('roster-summary')">
+          <span class="icon">📊</span> Roster Summary
+        </div>
+        <div class="sidebar-section">Checklists</div>
+        <div class="nav-item" onclick="showPage('checklist-admin')">
+          <span class="icon">✅</span> Manage Checklists
+        </div>
+        <div class="nav-item" onclick="showPage('checklist-tracker')">
+          <span class="icon">📈</span> Completion Tracker
+        </div>
+      </div>
+
+      <!-- staff nav -->
+      <div id="staff-nav" style="display:none">
+        <div class="sidebar-section">My Portal</div>
+        <div class="nav-item active" onclick="showPage('staff-home')">
+          <span class="icon">🏠</span> My Home
+        </div>
+        <div class="sidebar-section">Documents</div>
+        <div class="nav-item" onclick="showPage('my-documents')">
+          <span class="icon">📄</span> My Documents
+          <span class="badge-count" id="staff-pending-badge">2</span>
+        </div>
+        <div class="nav-item" onclick="showPage('my-signoffs')">
+          <span class="icon">✅</span> My Sign-offs
+        </div>
+        <div class="sidebar-section">Meetings</div>
+        <div class="nav-item" onclick="showPage('meeting-notes-staff')">
+          <span class="icon">📋</span> Meeting Notes
+        </div>
+        <div class="sidebar-section">Roster</div>
+        <div class="nav-item" onclick="showPage('my-roster')">
+          <span class="icon">🗓️</span> My Availability
+        </div>
+        <div class="nav-item" onclick="showPage('team-roster')">
+          <span class="icon">📊</span> Team Schedule
+        </div>
+        <div class="sidebar-section">Checklists</div>
+        <div class="nav-item" onclick="showPage('my-checklists')">
+          <span class="icon">☑️</span> My Checklists
+          <span class="badge-count" id="checklist-pending-badge">4</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+      <!-- ── ADMIN DASHBOARD ── -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Good morning, Admin 👋</div>
+            <div class="page-subtitle">Here's what's happening with your team today.</div>
+          </div>
+          <button class="btn btn-primary" onclick="showPage('new-meeting')">✍️ New Meeting Notes</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value">12</div>
+            <div class="stat-label">Total Staff</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-value">8</div>
+            <div class="stat-label">Meetings This Month</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📄</div>
+            <div class="stat-value">24</div>
+            <div class="stat-label">Documents on Drive</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-value">7</div>
+            <div class="stat-label">Pending Sign-offs</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Recent Meetings</div>
+              <button class="btn btn-secondary btn-sm" onclick="showPage('all-meetings')">View All</button>
+            </div>
+            <div class="doc-list" id="recent-meetings-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Pending Sign-offs</div>
+              <button class="btn btn-secondary btn-sm" onclick="showPage('sign-offs')">View All</button>
+            </div>
+            <div id="pending-signoffs-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── NEW MEETING NOTES ── -->
+      <div class="page" id="page-new-meeting">
+        <div class="page-header">
+          <div>
+            <div class="page-title">New Meeting Notes</div>
+            <div class="page-subtitle">Choose a template and record your meeting details.</div>
+          </div>
+        </div>
+
+        <div class="gdrive-status">
+          <span class="gdrive-icon">🗂️</span>
+          <div class="gdrive-info">
+            <strong>Connected to Google Drive</strong>
+            <span>StaffHub Shared Drive › Meetings</span>
+          </div>
+          <span class="gdrive-connected">● Connected</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">1. Choose a Template</div>
+          <div class="template-picker">
+            <div class="template-card selected" onclick="selectTemplate(this,'team-meeting')" data-template="team-meeting">
+              <div class="t-icon">🤝</div>
+              <div class="t-name">Team Meeting</div>
+              <div class="t-desc">Regular team check-in & updates</div>
+            </div>
+            <div class="template-card" onclick="selectTemplate(this,'one-on-one')" data-template="one-on-one">
+              <div class="t-icon">👤</div>
+              <div class="t-name">1-on-1</div>
+              <div class="t-desc">Individual staff review</div>
+            </div>
+            <div class="template-card" onclick="selectTemplate(this,'performance')" data-template="performance">
+              <div class="t-icon">📈</div>
+              <div class="t-name">Performance Review</div>
+              <div class="t-desc">Formal performance assessment</div>
+            </div>
+            <div class="template-card" onclick="selectTemplate(this,'training')" data-template="training">
+              <div class="t-icon">🎓</div>
+              <div class="t-name">Training Session</div>
+              <div class="t-desc">Staff training & development</div>
+            </div>
+            <div class="template-card" onclick="selectTemplate(this,'safety')" data-template="safety">
+              <div class="t-icon">🦺</div>
+              <div class="t-name">Safety Briefing</div>
+              <div class="t-desc">WHS / safety compliance</div>
+            </div>
+            <div class="template-card" onclick="selectTemplate(this,'custom')" data-template="custom">
+              <div class="t-icon">✏️</div>
+              <div class="t-name">Custom</div>
+              <div class="t-desc">Blank notes template</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px">2. Meeting Details</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+            <div class="form-group" style="margin:0">
+              <label>Meeting Title</label>
+              <input type="text" id="meeting-title" placeholder="e.g. Weekly Team Standup">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Date & Time</label>
+              <input type="datetime-local" id="meeting-date">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Attendees</label>
+              <input type="text" id="meeting-attendees" placeholder="e.g. Alice, Bob, Carol">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Facilitator / Chair</label>
+            <input type="text" id="meeting-facilitator" placeholder="Name of meeting chair">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px">3. Notes</div>
+          <div class="notes-editor">
+            <div class="editor-toolbar">
+              <button class="editor-btn" onclick="insertText('**Bold**')">B</button>
+              <button class="editor-btn" onclick="insertText('_Italic_')"><em>I</em></button>
+              <button class="editor-btn" onclick="insertText('\n## Heading\n')">H</button>
+              <button class="editor-btn" onclick="insertText('\n- Item\n')">• List</button>
+              <button class="editor-btn" onclick="insertText('\n1. Item\n')">1. List</button>
+              <button class="editor-btn" onclick="insertText('\n**Action Item:** [Name] — ')">✅ Action</button>
+              <button class="editor-btn" onclick="insertText('\n**Decision:** ')">⚡ Decision</button>
+              <button class="editor-btn" onclick="insertText('\n**Follow-up required:** ')">🔄 Follow-up</button>
+            </div>
+            <textarea class="editor-area" id="notes-editor" placeholder="Start typing your meeting notes here..."></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">4. Save & Share</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="saveMeeting()">📁 Save to Google Drive</button>
+            <button class="btn btn-secondary" onclick="saveMeeting(true)">💾 Save as Draft</button>
+            <button class="btn btn-secondary" onclick="previewNotes()">👁️ Preview</button>
+            <div class="form-group" style="margin:0;display:flex;align-items:center;gap:8px;">
+              <input type="checkbox" id="require-signoff" style="width:16px;height:16px;accent-color:var(--accent)">
+              <label for="require-signoff" style="font-size:13px;font-weight:500;margin:0">Require staff sign-off</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ALL MEETINGS ── -->
+      <div class="page" id="page-all-meetings">
+        <div class="page-header">
+          <div>
+            <div class="page-title">All Meeting Notes</div>
+            <div class="page-subtitle">View and manage all recorded meetings.</div>
+          </div>
+          <button class="btn btn-primary" onclick="showPage('new-meeting')">✍️ New Meeting</button>
+        </div>
+        <div class="search-bar">
+          <span>🔍</span>
+          <input type="text" placeholder="Search meetings…" oninput="filterMeetings(this.value)">
+        </div>
+        <div class="tab-bar">
+          <div class="tab active" onclick="filterMeetingsByType('all', this)">All</div>
+          <div class="tab" onclick="filterMeetingsByType('team-meeting', this)">Team Meetings</div>
+          <div class="tab" onclick="filterMeetingsByType('one-on-one', this)">1-on-1s</div>
+          <div class="tab" onclick="filterMeetingsByType('performance', this)">Performance</div>
+          <div class="tab" onclick="filterMeetingsByType('training', this)">Training</div>
+          <div class="tab" onclick="filterMeetingsByType('safety', this)">Safety</div>
+        </div>
+        <div class="doc-list" id="all-meetings-list"></div>
+      </div>
+
+      <!-- ── TEMPLATES ── -->
+      <div class="page" id="page-templates">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Meeting Templates</div>
+            <div class="page-subtitle">Manage and customise your meeting note templates.</div>
+          </div>
+          <button class="btn btn-gold" onclick="openNewTemplateModal()">+ New Template</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;" id="templates-grid"></div>
+      </div>
+
+      <!-- ── GOOGLE DRIVE ── -->
+      <div class="page" id="page-drive">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Google Drive</div>
+            <div class="page-subtitle">Manage documents on your shared Google Drive.</div>
+          </div>
+          <button class="btn btn-primary" onclick="openUploadModal()">⬆️ Upload Document</button>
+        </div>
+
+        <div class="gdrive-status">
+          <span class="gdrive-icon">🗂️</span>
+          <div class="gdrive-info">
+            <strong>StaffHub Shared Drive</strong>
+            <span>drive.google.com › staffhub-shared › documents</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="gdrive-connected">● Connected</span>
+            <button class="btn btn-secondary btn-sm" onclick="openDriveSettings()">Settings</button>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <div class="tab active" onclick="showDriveTab('all',this)">All Documents</div>
+          <div class="tab" onclick="showDriveTab('meetings',this)">Meeting Notes</div>
+          <div class="tab" onclick="showDriveTab('policies',this)">Policies</div>
+          <div class="tab" onclick="showDriveTab('training',this)">Training</div>
+        </div>
+        <div class="doc-list" id="drive-docs-list"></div>
+      </div>
+
+      <!-- ── SIGN-OFF TRACKER ── -->
+      <div class="page" id="page-sign-offs">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Sign-off Tracker</div>
+            <div class="page-subtitle">Monitor which staff have read and acknowledged documents.</div>
+          </div>
+        </div>
+        <div class="card">
+          <table class="staff-table" id="signoff-table">
+            <thead>
+              <tr>
+                <th>Staff Member</th>
+                <th>Document</th>
+                <th>Required By</th>
+                <th>Status</th>
+                <th>Signed Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="signoff-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── STAFF LIST ── -->
+      <div class="page" id="page-staff-list">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Staff Directory</div>
+            <div class="page-subtitle">Manage your team members and their access.</div>
+          </div>
+          <button class="btn btn-primary" onclick="openAddStaffModal()">+ Add Staff Member</button>
+        </div>
+        <div class="card">
+          <table class="staff-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Department</th>
+                <th>Status</th>
+                <th>Sign-offs</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="staff-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ STAFF PORTAL PAGES ══ -->
+
+      <!-- ── STAFF HOME ── -->
+      <div class="page" id="page-staff-home">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Welcome, Sarah 👋</div>
+            <div class="page-subtitle">Your personal staff portal.</div>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">📄</div>
+            <div class="stat-value">5</div>
+            <div class="stat-label">Documents Assigned</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value">3</div>
+            <div class="stat-label">Documents Signed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-value">2</div>
+            <div class="stat-label">Awaiting Sign-off</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-value">4</div>
+            <div class="stat-label">Meeting Notes</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚠️ Action Required</div>
+          </div>
+          <div class="doc-list" id="staff-action-list"></div>
+        </div>
+      </div>
+
+      <!-- ── STAFF DOCUMENTS ── -->
+      <div class="page" id="page-my-documents">
+        <div class="page-header">
+          <div>
+            <div class="page-title">My Documents</div>
+            <div class="page-subtitle">Documents shared with you from Google Drive.</div>
+          </div>
+        </div>
+        <div class="doc-list" id="staff-docs-list"></div>
+      </div>
+
+      <!-- ── STAFF SIGN-OFFS ── -->
+      <div class="page" id="page-my-signoffs">
+        <div class="page-header">
+          <div>
+            <div class="page-title">My Sign-offs</div>
+            <div class="page-subtitle">Sign off to confirm you have read and understood each document.</div>
+          </div>
+        </div>
+        <div id="signoff-items-list"></div>
+      </div>
+
+      <!-- ── MEETING NOTES (STAFF) ── -->
+      <div class="page" id="page-meeting-notes-staff">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Meeting Notes</div>
+            <div class="page-subtitle">Meeting notes shared with you.</div>
+          </div>
+        </div>
+        <div class="doc-list" id="staff-meetings-list"></div>
+      </div>
+
+      <!-- ── MY WEEKLY SCHEDULE (STAFF) ── -->
+      <div class="page" id="page-my-roster">
+        <div class="page-header">
+          <div>
+            <div class="page-title">My Weekly Schedule</div>
+            <div class="page-subtitle">Tick the shifts you plan to work. Your schedule feeds into the team summary.</div>
+          </div>
+          <button class="btn btn-primary" onclick="saveMyRoster()">💾 Save Schedule</button>
+        </div>
+        <div class="week-nav">
+          <button onclick="changeWeek(-1)">← Prev Week</button>
+          <div class="week-label" id="my-roster-week-label"></div>
+          <button onclick="changeWeek(1)">Next Week →</button>
+        </div>
+        <!-- Per-staff grid -->
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-weight:700;font-size:15px;">Sarah Johnson &nbsp;<span style="font-weight:400;font-size:12px;color:var(--muted);">Nurse · Clinical</span></div>
+            </div>
+            <div id="my-week-total-badge" style="background:var(--ink);color:white;padding:6px 16px;border-radius:20px;font-weight:700;font-size:14px;">0 shifts this week</div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table id="my-schedule-grid" style="width:100%;border-collapse:collapse;"></table>
+          </div>
+        </div>
+        <!-- Day-by-day summary cards -->
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:16px;" id="my-day-summary"></div>
+        <!-- Weekly totals breakdown -->
+        <div class="card" style="margin-top:16px;">
+          <div class="card-title" style="margin-bottom:14px;">Weekly Totals Breakdown</div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;" id="my-seg-totals"></div>
+        </div>
+      </div>
+
+      <!-- ── TEAM SCHEDULE (STAFF VIEW — read-only) ── -->
+      <div class="page" id="page-team-roster">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Team Schedule</div>
+            <div class="page-subtitle">See your colleagues' planned shifts for the week.</div>
+          </div>
+        </div>
+        <div class="week-nav">
+          <button onclick="changeWeekTeam(-1)">← Prev Week</button>
+          <div class="week-label" id="team-roster-week-label"></div>
+          <button onclick="changeWeekTeam(1)">Next Week →</button>
+        </div>
+        <div class="seg-legend" style="margin-bottom:14px;">
+          <div class="seg-legend-item"><div class="seg-legend-dot sd-morn"></div> Morning (6am–2pm)</div>
+          <div class="seg-legend-item"><div class="seg-legend-dot sd-arvo"></div> Afternoon (2pm–10pm)</div>
+          <div class="seg-legend-item"><div class="seg-legend-dot sd-night"></div> Night (10pm–6am)</div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="sched-grid-table" id="team-roster-table"></table>
+        </div>
+      </div>
+
+      <!-- ── ADMIN: WEEKLY ROSTER (per-staff grids) ── -->
+      <div class="page" id="page-roster-admin">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Weekly Roster</div>
+            <div class="page-subtitle">Each staff member's shift grid for the week.</div>
+          </div>
+          <button class="btn btn-secondary" onclick="showPage('roster-summary')">📊 Summary View</button>
+        </div>
+        <div class="week-nav">
+          <button onclick="changeWeekAdmin(-1)">← Prev Week</button>
+          <div class="week-label" id="admin-roster-week-label"></div>
+          <button onclick="changeWeekAdmin(1)">Next Week →</button>
+        </div>
+        <div class="seg-legend" style="margin-bottom:16px;">
+          <div class="seg-legend-item"><div class="seg-legend-dot sd-morn"></div> Morning</div>
+          <div class="seg-legend-item"><div class="seg-legend-dot sd-arvo"></div> Afternoon</div>
+          <div class="seg-legend-item"><div class="seg-legend-dot sd-night"></div> Night</div>
+        </div>
+        <div id="admin-staff-grids"></div>
+      </div>
+
+      <!-- ── ROSTER SUMMARY (ADMIN) ── -->
+      <div class="page" id="page-roster-summary">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Roster Summary</div>
+            <div class="page-subtitle">All staff totals and daily coverage for the week.</div>
+          </div>
+          <button class="btn btn-secondary" onclick="showPage('roster-admin')">🗓️ View Grids</button>
+        </div>
+        <div class="week-nav">
+          <button onclick="changeWeekSummary(-1)">← Prev Week</button>
+          <div class="week-label" id="summary-roster-week-label"></div>
+          <button onclick="changeWeekSummary(1)">Next Week →</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;" id="roster-summary-stats"></div>
+        <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px;">
+          <div style="padding:14px 20px;border-bottom:1px solid var(--border);font-weight:700;font-size:15px;">Staff Shift Totals</div>
+          <div style="overflow-x:auto;">
+            <table id="roster-summary-table" style="width:100%;border-collapse:collapse;"></table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Daily Coverage by Shift</div></div>
+          <div id="daily-coverage-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:10px;"></div>
+        </div>
+      </div>
+
+      <!-- ── ADMIN: MANAGE CHECKLISTS ── -->
+      <div class="page" id="page-checklist-admin">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Manage Checklists</div>
+            <div class="page-subtitle">Create categories and checklist items that appear in the staff portal.</div>
+          </div>
+          <button class="btn btn-primary" onclick="openAddCategoryModal()">+ New Category</button>
+        </div>
+        <div id="admin-checklist-categories"></div>
+      </div>
+
+      <!-- ── ADMIN: COMPLETION TRACKER ── -->
+      <div class="page" id="page-checklist-tracker">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Completion Tracker</div>
+            <div class="page-subtitle">See how each staff member is progressing through their checklists.</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;" id="cl-tracker-stats"></div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Staff Checklist Progress</div></div>
+          <table class="staff-table" id="cl-tracker-table">
+            <thead><tr>
+              <th>Staff Member</th>
+              <th>Role</th>
+              <th id="cl-tracker-cat-headers"></th>
+              <th>Overall</th>
+            </tr></thead>
+            <tbody id="cl-tracker-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── STAFF: MY CHECKLISTS ── -->
+      <div class="page" id="page-my-checklists">
+        <div class="page-header">
+          <div>
+            <div class="page-title">My Checklists</div>
+            <div class="page-subtitle">Work through your assigned tasks and track your progress.</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;" id="my-cl-stats"></div>
+        <div id="my-checklist-categories"></div>
+      </div>
+
+    </div><!-- /main-content -->
+  </div><!-- /app-body -->
+</div><!-- /app -->
+
+<!-- ══════════════ MODALS ══════════════ -->
+
+<!-- Preview Modal -->
+<div class="modal-overlay" id="preview-modal">
+  <div class="modal">
+    <div class="modal-title">📄 Meeting Notes Preview</div>
+    <div class="modal-subtitle" id="preview-subtitle">Team Meeting — Today</div>
+    <div style="white-space:pre-wrap;font-size:13px;line-height:1.7;background:var(--cream);padding:16px;border-radius:8px;max-height:400px;overflow-y:auto;" id="preview-content"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('preview-modal')">Close</button>
+      <button class="btn btn-primary" onclick="saveMeeting()">Save to Drive</button>
+    </div>
+  </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal-overlay" id="upload-modal">
+  <div class="modal">
+    <div class="modal-title">⬆️ Upload to Google Drive</div>
+    <div class="modal-subtitle">Add a document to your shared staff drive.</div>
+    <div class="form-group">
+      <label>Document Name</label>
+      <input type="text" id="upload-name" placeholder="e.g. Staff Code of Conduct 2025">
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select id="upload-category">
+        <option>Policies</option>
+        <option>Training</option>
+        <option>Meeting Notes</option>
+        <option>Forms</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Google Drive Link</label>
+      <input type="text" id="upload-link" placeholder="https://drive.google.com/...">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea style="height:80px" id="upload-desc" placeholder="Brief description of this document…"></textarea>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+      <input type="checkbox" id="upload-signoff" style="width:16px;height:16px;accent-color:var(--accent)">
+      <label for="upload-signoff" style="font-size:13px;font-weight:500">Require staff sign-off on this document</label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('upload-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="uploadDoc()">Save to Drive</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Staff Modal -->
+<div class="modal-overlay" id="add-staff-modal">
+  <div class="modal">
+    <div class="modal-title">👤 Add Staff Member</div>
+    <div class="modal-subtitle">Create a new staff portal account.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group"><label>First Name</label><input type="text" id="staff-fname" placeholder="First"></div>
+      <div class="form-group"><label>Last Name</label><input type="text" id="staff-lname" placeholder="Last"></div>
+    </div>
+    <div class="form-group"><label>Email</label><input type="email" id="staff-email" placeholder="staff@company.com"></div>
+    <div class="form-group"><label>Role / Position</label><input type="text" id="staff-role" placeholder="e.g. Nurse, Team Leader"></div>
+    <div class="form-group"><label>Department</label>
+      <select id="staff-dept">
+        <option>Clinical</option><option>Administration</option>
+        <option>Management</option><option>Support</option><option>Other</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('add-staff-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addStaff()">Add Staff Member</button>
+    </div>
+  </div>
+</div>
+
+<!-- Drive Settings Modal -->
+<div class="modal-overlay" id="drive-settings-modal">
+  <div class="modal">
+    <div class="modal-title">🔧 Google Drive Settings</div>
+    <div class="modal-subtitle">Configure your Google Drive integration.</div>
+    <div class="form-group"><label>Shared Drive URL</label><input type="text" value="https://drive.google.com/drive/folders/staffhub-shared" id="drive-url"></div>
+    <div class="form-group"><label>Service Account Email</label><input type="text" value="staffhub@your-project.iam.gserviceaccount.com" id="drive-account"></div>
+    <div class="form-group"><label>Default Meeting Notes Folder</label><input type="text" value="StaffHub › Meeting Notes" id="drive-folder"></div>
+    <div class="form-group"><label>Default Documents Folder</label><input type="text" value="StaffHub › Staff Documents" id="drive-docs-folder"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('drive-settings-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDriveSettings()">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sign-off View Modal -->
+<div class="modal-overlay" id="signoff-view-modal">
+  <div class="modal">
+    <div class="modal-title" id="signoff-modal-title">📄 Document</div>
+    <div class="modal-subtitle" id="signoff-modal-sub">Review this document carefully before signing off.</div>
+    <div style="background:var(--cream);padding:16px;border-radius:8px;margin-bottom:16px;font-size:13px;line-height:1.7;" id="signoff-modal-body">
+      Document content will be loaded from Google Drive...
+    </div>
+    <div style="padding:16px;background:#fff;border:2px solid var(--accent);border-radius:10px;">
+      <p style="font-size:13px;font-weight:600;margin-bottom:10px;">📋 Sign-off Declaration</p>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">By checking this box, I confirm that I have read, understood and agree to comply with the contents of this document.</p>
+      <label class="signoff-check" id="signoff-confirm-label">
+        <input type="checkbox" id="signoff-confirm-cb" onchange="toggleSignBtn()">
+        <span>I confirm I have read and understood this document.</span>
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('signoff-view-modal')">Close</button>
+      <a href="#" target="_blank" id="open-drive-link" class="btn btn-secondary">🔗 Open in Drive</a>
+      <button class="btn btn-primary" id="sign-btn" disabled onclick="signOff()">✅ Sign Off</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADD CATEGORY MODAL ── -->
+<div class="modal-overlay" id="add-category-modal">
+  <div class="modal" style="width:480px">
+    <div class="modal-title" id="cat-modal-title">📁 New Category</div>
+    <div class="modal-subtitle">Categories group related checklist items together.</div>
+    <input type="hidden" id="edit-cat-id">
+    <div class="form-group">
+      <label>Category Name</label>
+      <input type="text" id="cat-name" placeholder="e.g. Onboarding, Safety, Monthly Tasks">
+    </div>
+    <div class="form-group">
+      <label>Emoji Icon</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;" id="emoji-picker">
+        <span onclick="pickEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;">📋</span>
+        <span onclick="pickEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;">🎯</span>
+        <span onclick="pickEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;">🦺</span>
+        <span onclick="pickEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;">🎓</span>
+        <span onclick="pickEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;">📅</span>
+        <span onclick="pickEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;">🔧</span>
+        <span onclick="pickEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;">📄</span>
+        <span onclick="pickEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;">💊</span>
+        <span onclick="pickEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;">🌟</span>
+        <span onclick="pickEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;">📝</span>
+        <span onclick="pickEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;">🏃</span>
+        <span onclick="pickEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;">🤝</span>
+      </div>
+      <input type="text" id="cat-emoji" placeholder="Or type any emoji e.g. 🧹" maxlength="4">
+    </div>
+    <div class="form-group">
+      <label>Description (optional)</label>
+      <input type="text" id="cat-desc" placeholder="Brief description of this category">
+    </div>
+    <div class="form-group">
+      <label>Assigned To</label>
+      <select id="cat-assigned">
+        <option value="all">All Staff</option>
+        <option value="clinical">Clinical Only</option>
+        <option value="administration">Administration Only</option>
+        <option value="management">Management Only</option>
+        <option value="support">Support Only</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('add-category-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCategory()">Save Category</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADD ITEM MODAL ── -->
+<div class="modal-overlay" id="add-item-modal">
+  <div class="modal" style="width:480px">
+    <div class="modal-title" id="item-modal-title">✅ New Checklist Item</div>
+    <div class="modal-subtitle">Adding to: <strong id="item-cat-name-display"></strong></div>
+    <input type="hidden" id="edit-item-id">
+    <input type="hidden" id="edit-item-cat-id">
+    <div class="form-group">
+      <label>Task Title</label>
+      <input type="text" id="item-title" placeholder="e.g. Complete manual handling training">
+    </div>
+    <div class="form-group">
+      <label>Description (optional)</label>
+      <textarea id="item-desc" style="height:72px" placeholder="Additional details or instructions…"></textarea>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group">
+        <label>Priority</label>
+        <select id="item-priority">
+          <option value="high">🔴 High</option>
+          <option value="med" selected>🟡 Medium</option>
+          <option value="low">🟢 Low</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Due Date (optional)</label>
+        <input type="date" id="item-due">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('add-item-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveItem()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── EDIT DEPARTMENT MODAL ── -->
+<div class="modal-overlay" id="edit-dept-modal">
+  <div class="modal" style="width:420px">
+    <div class="modal-title">✏️ Edit Staff Details</div>
+    <div class="modal-subtitle" id="edit-dept-staff-name">Editing department for staff member.</div>
+    <input type="hidden" id="edit-dept-staff-id">
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="edit-dept-name" placeholder="Full name">
+    </div>
+    <div class="form-group">
+      <label>Role / Position</label>
+      <input type="text" id="edit-dept-role" placeholder="e.g. Nurse, Team Leader">
+    </div>
+    <div class="form-group">
+      <label>Department</label>
+      <select id="edit-dept-select">
+        <option value="Clinical">Clinical</option>
+        <option value="Administration">Administration</option>
+        <option value="Management">Management</option>
+        <option value="Support">Support</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Status</label>
+      <select id="edit-dept-status">
+        <option value="true">Active</option>
+        <option value="false">Inactive</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('edit-dept-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStaffDept()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ══════════════════════════════════════════════
+// DATA STORE
+// ══════════════════════════════════════════════
+let currentUser = null;
+let currentTemplate = 'team-meeting';
+let currentSignoffDoc = null;
+let loginMode = 'admin';
+
+const TEMPLATES = {
+  'team-meeting': {
+    name: 'Team Meeting', icon: '🤝',
+    content: `# Team Meeting Notes
+
+**Date:** [Date]
+**Facilitator:** [Name]
+**Attendees:** [Names]
+**Apologies:** [Names]
+
+---
+
+## Agenda Items
+
+### 1. Review of Previous Action Items
+- 
+
+### 2. Department Updates
+- 
+
+### 3. Key Discussion Points
+- 
+
+### 4. Action Items
+| Action | Owner | Due Date |
+|--------|-------|----------|
+|        |       |          |
+
+### 5. Next Meeting
+- **Date:** 
+- **Time:** 
+- **Location:** 
+
+---
+*Notes recorded by: [Name]*`
+  },
+  'one-on-one': {
+    name: '1-on-1 Review', icon: '👤',
+    content: `# 1-on-1 Meeting Notes
+
+**Date:** [Date]
+**Manager:** [Name]
+**Staff Member:** [Name]
+
+---
+
+## How are you going?
+- 
+
+## Current Projects & Workload
+- 
+
+## Wins & Achievements
+- 
+
+## Challenges & Support Needed
+- 
+
+## Goals & Development
+- 
+
+## Action Items
+- [ ] 
+
+## Next 1-on-1
+**Date:** `
+  },
+  'performance': {
+    name: 'Performance Review', icon: '📈',
+    content: `# Performance Review
+
+**Date:** [Date]
+**Employee:** [Name]
+**Manager:** [Name]
+**Review Period:** [Dates]
+
+---
+
+## Performance Summary
+
+**Overall Rating:** [ ] Exceeds Expectations  [ ] Meets Expectations  [ ] Needs Improvement
+
+## Key Achievements
+1. 
+2. 
+3. 
+
+## Areas for Improvement
+1. 
+2. 
+
+## Goals for Next Period
+1. 
+2. 
+3. 
+
+## Staff Comments
+_Space for employee to add their own comments._
+
+---
+**Employee Signature:** _______________  **Date:** _______
+**Manager Signature:** _______________  **Date:** _______`
+  },
+  'training': {
+    name: 'Training Session', icon: '🎓',
+    content: `# Training Session Notes
+
+**Date:** [Date]
+**Topic:** [Topic]
+**Trainer:** [Name]
+**Attendees:** [Names]
+**Duration:** [Hours]
+
+---
+
+## Training Objectives
+- 
+
+## Content Covered
+### Module 1:
+
+### Module 2:
+
+### Module 3:
+
+## Key Takeaways
+- 
+
+## Assessment / Competency Check
+**Method:** 
+**Outcome:** [ ] Satisfactory  [ ] Unsatisfactory
+
+## Follow-up Required
+- 
+
+---
+*All attendees have received this training.*`
+  },
+  'safety': {
+    name: 'Safety Briefing', icon: '🦺',
+    content: `# Safety Briefing Notes
+
+**Date:** [Date]
+**Location:** [Location]
+**Facilitator:** [Name]
+**Attendees:** [Names]
+
+---
+
+## Safety Topics Covered
+- [ ] Emergency evacuation procedures
+- [ ] Incident reporting process
+- [ ] First aid resources
+- [ ] PPE requirements
+- [ ] Hazard identification
+
+## Incidents / Near Misses Discussed
+- 
+
+## New Hazards Identified
+- 
+
+## Corrective Actions
+| Hazard | Action | Responsible | Due Date |
+|--------|--------|-------------|----------|
+|        |        |             |          |
+
+## Staff Acknowledgement
+_All attendees confirm they have been briefed on the above safety matters._
+
+---
+*Record kept in compliance with WHS obligations.*`
+  },
+  'custom': {
+    name: 'Custom Notes', icon: '✏️',
+    content: '# Meeting Notes\n\n**Date:** \n**Attendees:** \n\n---\n\n'
+  }
+};
+
+const MEETINGS = [
+  { id: 1, title: 'Weekly Team Standup', type: 'team-meeting', date: '2025-07-07', facilitator: 'Admin', attendees: 'Sarah, James, Alice', notes: TEMPLATES['team-meeting'].content, driveLink: '#', requireSignoff: false },
+  { id: 2, title: 'Sarah Johnson — 1-on-1', type: 'one-on-one', date: '2025-07-05', facilitator: 'Admin', attendees: 'Sarah Johnson', notes: TEMPLATES['one-on-one'].content, driveLink: '#', requireSignoff: false },
+  { id: 3, title: 'WHS Safety Briefing Q3', type: 'safety', date: '2025-07-03', facilitator: 'Admin', attendees: 'All Staff', notes: TEMPLATES['safety'].content, driveLink: '#', requireSignoff: true },
+  { id: 4, title: 'Manual Handling Training', type: 'training', date: '2025-07-01', facilitator: 'Admin', attendees: 'New Starters', notes: TEMPLATES['training'].content, driveLink: '#', requireSignoff: true },
+];
+
+const DOCUMENTS = [
+  { id: 1, name: 'Staff Code of Conduct 2025', category: 'Policies', type: 'gdoc', date: '2025-06-01', desc: 'Updated code of conduct for all staff members.', driveLink: 'https://drive.google.com', requireSignoff: true },
+  { id: 2, name: 'Privacy Policy — Patient Data', category: 'Policies', type: 'pdf', date: '2025-05-15', desc: 'How we handle and protect patient information.', driveLink: 'https://drive.google.com', requireSignoff: true },
+  { id: 3, name: 'WHS Safety Briefing Q3 Notes', category: 'Meeting Notes', type: 'meet', date: '2025-07-03', desc: 'Safety briefing meeting notes from July 2025.', driveLink: 'https://drive.google.com', requireSignoff: true },
+  { id: 4, name: 'Manual Handling Induction', category: 'Training', type: 'gdoc', date: '2025-07-01', desc: 'Manual handling procedures and safe lifting guide.', driveLink: 'https://drive.google.com', requireSignoff: false },
+  { id: 5, name: 'Annual Leave Policy', category: 'Policies', type: 'pdf', date: '2025-04-01', desc: 'Staff leave entitlements and request procedures.', driveLink: 'https://drive.google.com', requireSignoff: false },
+];
+
+const STAFF = [
+  { id: 1, name: 'Sarah Johnson', role: 'Nurse', dept: 'Clinical', active: true, signoffs: 3, total: 5 },
+  { id: 2, name: 'James Lee', role: 'Team Leader', dept: 'Management', active: true, signoffs: 5, total: 5 },
+  { id: 3, name: 'Alice Chen', role: 'Admin Officer', dept: 'Administration', active: true, signoffs: 2, total: 5 },
+  { id: 4, name: 'Michael Torres', role: 'Support Worker', dept: 'Support', active: true, signoffs: 1, total: 5 },
+  { id: 5, name: 'Emma Williams', role: 'Nurse', dept: 'Clinical', active: false, signoffs: 4, total: 5 },
+];
+
+const SIGNOFFS = [
+  { staffId: 1, docId: 1, name: 'Sarah Johnson', doc: 'Staff Code of Conduct 2025', dueDate: '2025-07-15', signed: false, signedDate: null },
+  { staffId: 1, docId: 3, name: 'Sarah Johnson', doc: 'WHS Safety Briefing Q3 Notes', dueDate: '2025-07-10', signed: false, signedDate: null },
+  { staffId: 2, docId: 1, name: 'James Lee', doc: 'Staff Code of Conduct 2025', dueDate: '2025-07-15', signed: true, signedDate: '2025-07-06' },
+  { staffId: 3, docId: 2, name: 'Alice Chen', doc: 'Privacy Policy — Patient Data', dueDate: '2025-07-12', signed: false, signedDate: null },
+  { staffId: 4, docId: 1, name: 'Michael Torres', doc: 'Staff Code of Conduct 2025', dueDate: '2025-07-15', signed: false, signedDate: null },
+  { staffId: 4, docId: 3, name: 'Michael Torres', doc: 'WHS Safety Briefing Q3 Notes', dueDate: '2025-07-10', signed: false, signedDate: null },
+  { staffId: 5, docId: 1, name: 'Emma Williams', doc: 'Staff Code of Conduct 2025', dueDate: '2025-07-15', signed: true, signedDate: '2025-07-04' },
+];
+
+// Staff view sign-offs (from staff perspective)
+const STAFF_SIGNOFFS = [
+  { docId: 1, title: 'Staff Code of Conduct 2025', desc: 'All staff are required to read and acknowledge the updated code of conduct.', driveLink: 'https://drive.google.com', signed: false, dueDate: '2025-07-15' },
+  { docId: 3, title: 'WHS Safety Briefing Q3 Notes', desc: 'Please read and acknowledge your attendance and understanding of the July safety briefing.', driveLink: 'https://drive.google.com', signed: false, dueDate: '2025-07-10' },
+  { docId: 2, title: 'Privacy Policy — Patient Data', desc: 'Annual acknowledgement of patient privacy obligations.', driveLink: 'https://drive.google.com', signed: true, dueDate: '2025-06-30' },
+];
+
+// ══════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════
+function switchLoginTab(mode) {
+  loginMode = mode;
+  document.querySelectorAll('.portal-tab').forEach((t,i) => t.classList.toggle('active', (mode==='admin'?i===0:i===1)));
+  document.getElementById('login-email').value = mode === 'admin' ? 'admin@staffhub.com' : 'staff@staffhub.com';
+}
+
+function doLogin() {
+  const email = document.getElementById('login-email').value;
+  const pass = document.getElementById('login-password').value;
+  if (!email || !pass) { showToast('Please enter your credentials.','info'); return; }
+
+  currentUser = loginMode;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+
+  if (loginMode === 'admin') {
+    document.getElementById('portal-badge-text').textContent = 'Admin Portal';
+    document.getElementById('portal-badge-text').className = 'portal-badge';
+    document.getElementById('user-avatar').textContent = 'AD';
+    document.getElementById('user-avatar').className = 'avatar';
+    document.getElementById('user-name').textContent = 'Admin';
+    document.getElementById('admin-nav').style.display = 'block';
+    document.getElementById('staff-nav').style.display = 'none';
+    initAdminPages();
+    showPage('dashboard');
+  } else {
+    document.getElementById('portal-badge-text').textContent = 'Staff Portal';
+    document.getElementById('portal-badge-text').className = 'portal-badge staff-badge';
+    document.getElementById('user-avatar').textContent = 'SJ';
+    document.getElementById('user-avatar').className = 'avatar gold-av';
+    document.getElementById('user-name').textContent = 'Sarah Johnson';
+    document.getElementById('admin-nav').style.display = 'none';
+    document.getElementById('staff-nav').style.display = 'block';
+    initStaffPages();
+    showPage('staff-home');
+    setStaffNavActive('staff-home');
+  }
+
+  // Set default meeting date
+  const now = new Date();
+  now.setMinutes(0);
+  document.getElementById('meeting-date').value = now.toISOString().slice(0,16);
+}
+
+function logout() {
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('login-screen').style.display = '';
+  currentUser = null;
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('page-'+id);
+  if (page) page.classList.add('active');
+
+  // Update nav
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.remove('active');
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes(`'${id}'`)) n.classList.add('active');
+  });
+}
+
+function setStaffNavActive(id) {
+  document.querySelectorAll('#staff-nav .nav-item').forEach(n => {
+    n.classList.remove('active');
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes(`'${id}'`)) n.classList.add('active');
+  });
+}
+
+// ══════════════════════════════════════════════
+// ADMIN: INIT PAGES
+// ══════════════════════════════════════════════
+function initAdminPages() {
+  renderRecentMeetings();
+  renderPendingSignoffs();
+  renderAllMeetings();
+  renderTemplatesGrid();
+  renderDriveDocs();
+  renderSignoffTable();
+  renderStaffTable();
+}
+
+function renderRecentMeetings() {
+  const list = document.getElementById('recent-meetings-list');
+  list.innerHTML = MEETINGS.slice(0,3).map(m => `
+    <div class="doc-item">
+      <div class="doc-icon meet">${TEMPLATES[m.type]?.icon||'📋'}</div>
+      <div class="doc-info">
+        <div class="doc-name">${m.title}</div>
+        <div class="doc-meta">${TEMPLATES[m.type]?.name} • ${m.date} • ${m.facilitator}</div>
+      </div>
+      <div class="doc-actions">
+        ${m.requireSignoff ? '<span class="sign-badge required">Sign-off Required</span>' : ''}
+        <button class="btn btn-secondary btn-sm" onclick="viewMeeting(${m.id})">View</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderPendingSignoffs() {
+  const list = document.getElementById('pending-signoffs-list');
+  const pending = SIGNOFFS.filter(s => !s.signed).slice(0,4);
+  list.innerHTML = pending.map(s => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div>
+        <div style="font-size:13px;font-weight:600">${s.name}</div>
+        <div style="font-size:11px;color:var(--muted)">${s.doc}</div>
+      </div>
+      <span class="sign-badge pending">Pending</span>
+    </div>`).join('') + `<div style="padding-top:10px;"><button class="btn btn-secondary btn-sm" onclick="showPage('sign-offs')">View All Sign-offs</button></div>`;
+}
+
+function renderAllMeetings(filter='', typeFilter='all') {
+  const list = document.getElementById('all-meetings-list');
+  let data = MEETINGS;
+  if (filter) data = data.filter(m => m.title.toLowerCase().includes(filter.toLowerCase()));
+  if (typeFilter !== 'all') data = data.filter(m => m.type === typeFilter);
+  list.innerHTML = data.map(m => `
+    <div class="doc-item">
+      <div class="doc-icon meet">${TEMPLATES[m.type]?.icon||'📋'}</div>
+      <div class="doc-info">
+        <div class="doc-name">${m.title}</div>
+        <div class="doc-meta">${TEMPLATES[m.type]?.name} • ${m.date} • ${m.attendees}</div>
+      </div>
+      <div class="doc-actions">
+        ${m.requireSignoff ? '<span class="sign-badge required">Sign-off</span>' : ''}
+        <button class="btn btn-secondary btn-sm" onclick="viewMeeting(${m.id})">View</button>
+        <button class="btn btn-secondary btn-sm" style="color:var(--danger)" onclick="deleteMeeting(${m.id})">Delete</button>
+      </div>
+    </div>`).join('') || '<div style="color:var(--muted);padding:16px;text-align:center;">No meetings found.</div>';
+}
+
+function filterMeetings(val) { renderAllMeetings(val); }
+function filterMeetingsByType(type, el) {
+  document.querySelectorAll('.tab-bar .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderAllMeetings('', type);
+}
+
+function renderTemplatesGrid() {
+  const grid = document.getElementById('templates-grid');
+  grid.innerHTML = Object.entries(TEMPLATES).map(([key, t]) => `
+    <div class="card" style="text-align:center;cursor:pointer" onclick="useTemplate('${key}')">
+      <div style="font-size:36px;margin-bottom:12px">${t.icon}</div>
+      <div style="font-weight:700;font-size:15px;margin-bottom:6px">${t.name}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Click to use this template</div>
+      <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();useTemplate('${key}')">Use Template</button>
+    </div>`).join('');
+}
+
+function renderDriveDocs(filter='all') {
+  const list = document.getElementById('drive-docs-list');
+  let data = DOCUMENTS;
+  if (filter !== 'all') {
+    const map = { meetings: 'Meeting Notes', policies: 'Policies', training: 'Training' };
+    data = data.filter(d => d.category === map[filter]);
+  }
+  list.innerHTML = data.map(d => `
+    <div class="doc-item">
+      <div class="doc-icon ${d.type}">${d.type==='gdoc'?'📝':d.type==='pdf'?'📕':'📋'}</div>
+      <div class="doc-info">
+        <div class="doc-name">${d.name}</div>
+        <div class="doc-meta">${d.category} • Added ${d.date} • ${d.desc}</div>
+      </div>
+      <div class="doc-actions">
+        ${d.requireSignoff ? '<span class="sign-badge required">Sign-off Required</span>' : ''}
+        <a href="${d.driveLink}" target="_blank" class="btn btn-secondary btn-sm">🔗 Open</a>
+        <button class="btn btn-secondary btn-sm" style="color:var(--danger)" onclick="removeDoc(${d.id})">Remove</button>
+      </div>
+    </div>`).join('');
+}
+
+function showDriveTab(filter, el) {
+  document.querySelectorAll('#page-drive .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderDriveDocs(filter);
+}
+
+function renderSignoffTable() {
+  const tbody = document.getElementById('signoff-tbody');
+  tbody.innerHTML = SIGNOFFS.map(s => `
+    <tr>
+      <td><div class="staff-name"><span class="status-dot ${s.signed?'':'inactive'}"></span>${s.name}</div></td>
+      <td>${s.doc}</td>
+      <td>${s.dueDate}</td>
+      <td><span class="sign-badge ${s.signed?'signed':'pending'}">${s.signed?'✓ Signed':'⏳ Pending'}</span></td>
+      <td>${s.signedDate||'—'}</td>
+      <td>${!s.signed ? `<button class="btn btn-secondary btn-sm" onclick="sendReminder('${s.name}')">Send Reminder</button>` : ''}</td>
+    </tr>`).join('');
+  document.getElementById('pending-badge').textContent = SIGNOFFS.filter(s=>!s.signed).length;
+}
+
+function renderStaffTable() {
+  const tbody = document.getElementById('staff-tbody');
+  tbody.innerHTML = STAFF.map(s => `
+    <tr>
+      <td>
+        <div class="staff-name">
+          <div class="avatar" style="width:30px;height:30px;font-size:11px">${s.name.split(' ').map(n=>n[0]).join('')}</div>
+          ${s.name}
+        </div>
+      </td>
+      <td>${s.role}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span id="dept-label-${s.id}">${s.dept}</span>
+          <button class="icon-btn" onclick="openEditDeptModal(${s.id})" title="Edit Department" style="width:22px;height:22px;font-size:11px;">✏️</button>
+        </div>
+      </td>
+      <td><span class="status-dot ${s.active?'':'inactive'}"></span> ${s.active?'Active':'Inactive'}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="flex:1;height:6px;background:var(--border);border-radius:3px;max-width:80px">
+            <div style="height:100%;width:${(s.signoffs/s.total)*100}%;background:var(--accent);border-radius:3px"></div>
+          </div>
+          <span style="font-size:12px;color:var(--muted)">${s.signoffs}/${s.total}</span>
+        </div>
+      </td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-secondary btn-sm" onclick="openEditDeptModal(${s.id})">✏️ Dept</button>
+          <button class="btn btn-secondary btn-sm" onclick="sendReminder('${s.name}')">📧</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// STAFF: INIT PAGES
+// ══════════════════════════════════════════════
+function initStaffPages() {
+  renderStaffHome();
+  renderStaffDocs();
+  renderStaffSignoffs();
+  renderStaffMeetings();
+}
+
+function renderStaffHome() {
+  const list = document.getElementById('staff-action-list');
+  const pending = STAFF_SIGNOFFS.filter(s => !s.signed);
+  list.innerHTML = pending.map(s => `
+    <div class="doc-item">
+      <div class="doc-icon gdoc">📋</div>
+      <div class="doc-info">
+        <div class="doc-name">${s.title}</div>
+        <div class="doc-meta">Sign-off required by ${s.dueDate}</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openSignoffModal(${s.docId})">Sign Off</button>
+    </div>`).join('') || '<div style="color:var(--muted);padding:16px">No pending actions 🎉</div>';
+  document.getElementById('staff-pending-badge').textContent = pending.length;
+}
+
+function renderStaffDocs() {
+  const list = document.getElementById('staff-docs-list');
+  list.innerHTML = DOCUMENTS.map(d => {
+    const signoff = STAFF_SIGNOFFS.find(s => s.docId === d.id);
+    return `
+      <div class="doc-item">
+        <div class="doc-icon ${d.type}">${d.type==='gdoc'?'📝':d.type==='pdf'?'📕':'📋'}</div>
+        <div class="doc-info">
+          <div class="doc-name">${d.name}</div>
+          <div class="doc-meta">${d.category} • ${d.date}</div>
+        </div>
+        <div class="doc-actions">
+          ${signoff ? `<span class="sign-badge ${signoff.signed?'signed':'required'}">${signoff.signed?'✓ Signed':'Sign-off Required'}</span>` : ''}
+          <a href="${d.driveLink}" target="_blank" class="btn btn-secondary btn-sm">🔗 Open</a>
+          ${signoff && !signoff.signed ? `<button class="btn btn-primary btn-sm" onclick="openSignoffModal(${d.id})">Sign Off</button>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderStaffSignoffs() {
+  const list = document.getElementById('signoff-items-list');
+  list.innerHTML = STAFF_SIGNOFFS.map(s => `
+    <div class="signoff-doc ${s.signed?'signed':''}">
+      <div class="signoff-header">
+        <div>
+          <h4>${s.title}</h4>
+          <p>${s.desc}</p>
+          <p style="margin-top:4px">Required by: <strong>${s.dueDate}</strong></p>
+        </div>
+        ${s.signed ? '<span class="sign-badge signed" style="flex-shrink:0">✓ Signed Off</span>' : '<span class="sign-badge required" style="flex-shrink:0">Action Required</span>'}
+      </div>
+      ${!s.signed ? `
+        <div class="signoff-check">
+          <a href="${s.driveLink}" target="_blank" class="btn btn-secondary btn-sm">🔗 Open Document</a>
+          <button class="btn btn-primary btn-sm" onclick="openSignoffModal(${s.docId})">Sign Off</button>
+        </div>` : `<div style="margin-top:12px;font-size:12px;color:#28a745;">✅ You have signed off on this document.</div>`}
+    </div>`).join('');
+}
+
+function renderStaffMeetings() {
+  const list = document.getElementById('staff-meetings-list');
+  const staffMeetings = MEETINGS.filter(m => m.attendees.toLowerCase().includes('sarah') || m.attendees.toLowerCase().includes('all staff'));
+  list.innerHTML = staffMeetings.map(m => `
+    <div class="doc-item">
+      <div class="doc-icon meet">${TEMPLATES[m.type]?.icon||'📋'}</div>
+      <div class="doc-info">
+        <div class="doc-name">${m.title}</div>
+        <div class="doc-meta">${m.date} • Facilitated by ${m.facilitator}</div>
+      </div>
+      <div class="doc-actions">
+        ${m.requireSignoff ? '<span class="sign-badge required">Sign-off</span>' : ''}
+        <button class="btn btn-secondary btn-sm" onclick="viewMeetingStaff(${m.id})">View Notes</button>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// MEETING NOTES
+// ══════════════════════════════════════════════
+function selectTemplate(el, key) {
+  document.querySelectorAll('.template-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  currentTemplate = key;
+  const editor = document.getElementById('notes-editor');
+  if (!editor.value || editor.value === TEMPLATES[currentTemplate]?.content) {
+    editor.value = TEMPLATES[key].content;
+  }
+}
+
+function insertText(text) {
+  const ta = document.getElementById('notes-editor');
+  const start = ta.selectionStart;
+  ta.value = ta.value.slice(0, start) + text + ta.value.slice(ta.selectionEnd);
+  ta.selectionStart = ta.selectionEnd = start + text.length;
+  ta.focus();
+}
+
+function useTemplate(key) {
+  showPage('new-meeting');
+  document.querySelectorAll('.template-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.template === key);
+  });
+  currentTemplate = key;
+  document.getElementById('notes-editor').value = TEMPLATES[key].content;
+}
+
+function saveMeeting(draft=false) {
+  const title = document.getElementById('meeting-title').value || 'Untitled Meeting';
+  const date = document.getElementById('meeting-date').value;
+  const attendees = document.getElementById('meeting-attendees').value;
+  const facilitator = document.getElementById('meeting-facilitator').value || 'Admin';
+  const notes = document.getElementById('notes-editor').value;
+  const requireSignoff = document.getElementById('require-signoff').checked;
+
+  const newMeeting = {
+    id: MEETINGS.length + 1,
+    title, type: currentTemplate,
+    date: date ? date.slice(0,10) : new Date().toISOString().slice(0,10),
+    facilitator, attendees, notes, driveLink: '#', requireSignoff
+  };
+  MEETINGS.unshift(newMeeting);
+
+  if (requireSignoff) {
+    STAFF.forEach(s => {
+      SIGNOFFS.push({ staffId: s.id, docId: 900+newMeeting.id, name: s.name, doc: title, dueDate: getDateDaysFromNow(7), signed: false, signedDate: null });
+    });
+  }
+
+  closeModal('preview-modal');
+  showToast(draft ? 'Draft saved.' : `📁 "${title}" saved to Google Drive!`, draft ? 'info' : 'drive');
+  renderAllMeetings();
+  renderRecentMeetings();
+  renderPendingSignoffs();
+  renderSignoffTable();
+
+  // Reset form
+  setTimeout(() => {
+    document.getElementById('meeting-title').value = '';
+    document.getElementById('meeting-attendees').value = '';
+    document.getElementById('meeting-facilitator').value = '';
+    document.getElementById('notes-editor').value = TEMPLATES[currentTemplate].content;
+  }, 500);
+}
+
+function previewNotes() {
+  const title = document.getElementById('meeting-title').value || 'Untitled Meeting';
+  const date = document.getElementById('meeting-date').value;
+  document.getElementById('preview-subtitle').textContent = `${title} — ${date||'Today'}`;
+  document.getElementById('preview-content').textContent = document.getElementById('notes-editor').value;
+  document.getElementById('preview-modal').classList.add('open');
+}
+
+function viewMeeting(id) {
+  const m = MEETINGS.find(x => x.id === id);
+  if (!m) return;
+  document.getElementById('preview-subtitle').textContent = `${m.title} — ${m.date}`;
+  document.getElementById('preview-content').textContent = m.notes;
+  document.getElementById('preview-modal').classList.add('open');
+}
+
+function viewMeetingStaff(id) { viewMeeting(id); }
+
+function deleteMeeting(id) {
+  const idx = MEETINGS.findIndex(m => m.id === id);
+  if (idx > -1) { MEETINGS.splice(idx, 1); renderAllMeetings(); showToast('Meeting deleted.','info'); }
+}
+
+// ══════════════════════════════════════════════
+// SIGN-OFFS
+// ══════════════════════════════════════════════
+function openSignoffModal(docId) {
+  const doc = DOCUMENTS.find(d => d.id === docId) || STAFF_SIGNOFFS.find(s => s.docId === docId);
+  if (!doc) return;
+  currentSignoffDoc = docId;
+  document.getElementById('signoff-modal-title').textContent = '📄 ' + (doc.name || doc.title);
+  document.getElementById('signoff-modal-sub').textContent = doc.desc || doc.category;
+  document.getElementById('signoff-modal-body').innerHTML = `
+    <p><strong>Document:</strong> ${doc.name || doc.title}</p>
+    <p style="margin-top:8px;color:var(--muted)">This document is stored securely on your organisation's Google Drive. Please open the document below to read it in full before signing off.</p>
+    <div style="margin-top:12px;padding:10px;background:white;border-radius:6px;border:1px solid var(--border);">
+      <span style="font-size:12px;color:var(--muted)">📎 Linked Document:</span><br>
+      <a href="${doc.driveLink}" target="_blank" style="color:var(--accent);font-weight:600;">${doc.name || doc.title}</a>
+    </div>`;
+  document.getElementById('open-drive-link').href = doc.driveLink || '#';
+  document.getElementById('signoff-confirm-cb').checked = false;
+  document.getElementById('sign-btn').disabled = true;
+  document.getElementById('signoff-view-modal').classList.add('open');
+}
+
+function toggleSignBtn() {
+  document.getElementById('sign-btn').disabled = !document.getElementById('signoff-confirm-cb').checked;
+}
+
+function signOff() {
+  // Update staff signoffs
+  const idx = STAFF_SIGNOFFS.findIndex(s => s.docId === currentSignoffDoc);
+  if (idx > -1) {
+    STAFF_SIGNOFFS[idx].signed = true;
+    STAFF_SIGNOFFS[idx].signedDate = new Date().toISOString().slice(0,10);
+  }
+  // Update admin tracking
+  SIGNOFFS.filter(s => s.docId === currentSignoffDoc && s.name === 'Sarah Johnson').forEach(s => {
+    s.signed = true; s.signedDate = new Date().toISOString().slice(0,10);
+  });
+  closeModal('signoff-view-modal');
+  showToast('✅ Document signed off successfully!', 'success');
+  renderStaffHome();
+  renderStaffDocs();
+  renderStaffSignoffs();
+  renderSignoffTable();
+  renderPendingSignoffs();
+}
+
+// ══════════════════════════════════════════════
+// DOCUMENTS
+// ══════════════════════════════════════════════
+function openUploadModal() { document.getElementById('upload-modal').classList.add('open'); }
+
+function uploadDoc() {
+  const name = document.getElementById('upload-name').value;
+  const link = document.getElementById('upload-link').value;
+  if (!name) { showToast('Please enter a document name.','info'); return; }
+  const newDoc = {
+    id: DOCUMENTS.length + 1,
+    name, category: document.getElementById('upload-category').value,
+    type: 'gdoc', date: new Date().toISOString().slice(0,10),
+    desc: document.getElementById('upload-desc').value,
+    driveLink: link || 'https://drive.google.com',
+    requireSignoff: document.getElementById('upload-signoff').checked
+  };
+  DOCUMENTS.push(newDoc);
+  if (newDoc.requireSignoff) {
+    STAFF.forEach(s => SIGNOFFS.push({ staffId: s.id, docId: newDoc.id, name: s.name, doc: name, dueDate: getDateDaysFromNow(14), signed: false, signedDate: null }));
+    STAFF_SIGNOFFS.push({ docId: newDoc.id, title: name, desc: newDoc.desc, driveLink: newDoc.driveLink, signed: false, dueDate: getDateDaysFromNow(14) });
+  }
+  closeModal('upload-modal');
+  renderDriveDocs();
+  renderSignoffTable();
+  showToast(`📁 "${name}" saved to Google Drive!`, 'drive');
+  document.getElementById('upload-name').value = '';
+  document.getElementById('upload-link').value = '';
+  document.getElementById('upload-desc').value = '';
+}
+
+function removeDoc(id) {
+  const idx = DOCUMENTS.findIndex(d => d.id === id);
+  if (idx > -1) { DOCUMENTS.splice(idx, 1); renderDriveDocs(); showToast('Document removed.','info'); }
+}
+
+// ══════════════════════════════════════════════
+// STAFF
+// ══════════════════════════════════════════════
+function openAddStaffModal() { document.getElementById('add-staff-modal').classList.add('open'); }
+
+function addStaff() {
+  const fname = document.getElementById('staff-fname').value;
+  const lname = document.getElementById('staff-lname').value;
+  if (!fname || !lname) { showToast('Please enter a name.','info'); return; }
+  STAFF.push({ id: STAFF.length+1, name: `${fname} ${lname}`, role: document.getElementById('staff-role').value, dept: document.getElementById('staff-dept').value, active: true, signoffs: 0, total: DOCUMENTS.filter(d=>d.requireSignoff).length });
+  closeModal('add-staff-modal');
+  renderStaffTable();
+  showToast(`${fname} ${lname} added to staff directory.`,'success');
+}
+
+function viewStaff(id) { showToast('Staff profile view coming soon.','info'); }
+function sendReminder(name) { showToast(`Reminder email sent to ${name}.`,'info'); }
+
+// ══════════════════════════════════════════════
+// TEMPLATES
+// ══════════════════════════════════════════════
+function openNewTemplateModal() { showToast('Custom template builder coming soon.','info'); }
+
+// ══════════════════════════════════════════════
+// DRIVE SETTINGS
+// ══════════════════════════════════════════════
+function openDriveSettings() { document.getElementById('drive-settings-modal').classList.add('open'); }
+function saveDriveSettings() { closeModal('drive-settings-modal'); showToast('Google Drive settings saved.','success'); }
+
+// ══════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function getDateDaysFromNow(days) {
+  const d = new Date(); d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0,10);
+}
+
+let toastTimeout;
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════════
+// ROSTER / SCHEDULE SYSTEM  
+// ══════════════════════════════════════════════
+
+const DAYS      = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DAYS_FULL = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const SEGS      = ['morn','arvo','night'];
+const SEG_LABELS = { morn: '🌅 Morning', arvo: '☀️ Afternoon', night: '🌙 Night' };
+const SEG_SHORT  = { morn: 'Morn', arvo: 'Arvo', night: 'Night' };
+const SEG_COLORS = { morn: '#f59e0b', arvo: '#2980b9', night: '#6366f1' };
+
+let rosterWeekOffset  = 0;
+let adminRosterWeekOffset = 0;
+let summaryWeekOffset = 0;
+let teamWeekOffset    = 0;
+
+// ROSTER[staffId][weekMonday][dayIdx][seg] = true/false
+const ROSTER = {};
+
+function rKey(staffId, wk, dayIdx, seg) {
+  if (!ROSTER[staffId]) ROSTER[staffId] = {};
+  if (!ROSTER[staffId][wk]) ROSTER[staffId][wk] = {};
+  if (!ROSTER[staffId][wk][dayIdx]) ROSTER[staffId][wk][dayIdx] = {};
+  return { obj: ROSTER[staffId][wk][dayIdx], seg };
+}
+function getRoster(staffId, wk, dayIdx, seg) {
+  try { return !!ROSTER[staffId][wk][dayIdx][seg]; } catch(e) { return false; }
+}
+function setRoster(staffId, wk, dayIdx, seg, val) {
+  const r = rKey(staffId, wk, dayIdx, seg);
+  r.obj[seg] = val;
+}
+
+function getWeekMonday(offset) {
+  const now = new Date();
+  const day = now.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  const mon = new Date(now);
+  mon.setDate(now.getDate() + diff + offset * 7);
+  mon.setHours(0,0,0,0);
+  return mon.toISOString().slice(0,10);
+}
+function getWeekDates(wk) {
+  const base = new Date(wk + 'T00:00:00');
+  return Array.from({length:7}, (_,i) => { const d = new Date(base); d.setDate(base.getDate()+i); return d; });
+}
+function formatWeekLabel(wk) {
+  const dates = getWeekDates(wk);
+  const o = {day:'numeric',month:'short'};
+  return dates[0].toLocaleDateString('en-AU',o) + ' – ' + dates[6].toLocaleDateString('en-AU',{...o,year:'numeric'});
+}
+function isToday(date) {
+  const t = new Date();
+  return date.getDate()===t.getDate() && date.getMonth()===t.getMonth() && date.getFullYear()===t.getFullYear();
+}
+function countWeekTotal(staffId, wk) {
+  let n = 0;
+  for (let d=0;d<7;d++) SEGS.forEach(seg => { if (getRoster(staffId,wk,d,seg)) n++; });
+  return n;
+}
+
+function initRosterData() {
+  const wk = getWeekMonday(0);
+  const presets = [
+    [1,0,'morn'],[1,0,'arvo'],[1,1,'morn'],[1,2,'night'],[1,3,'morn'],[1,3,'arvo'],[1,4,'morn'],
+    [2,0,'morn'],[2,1,'morn'],[2,1,'arvo'],[2,2,'morn'],[2,3,'arvo'],[2,4,'morn'],[2,4,'night'],
+    [3,0,'arvo'],[3,1,'arvo'],[3,2,'arvo'],[3,3,'arvo'],[3,4,'arvo'],
+    [4,0,'night'],[4,1,'night'],[4,2,'night'],[4,5,'morn'],[4,6,'morn'],
+    [5,0,'morn'],[5,2,'morn'],[5,2,'arvo'],[5,4,'morn'],[5,5,'arvo'],[5,6,'arvo'],
+  ];
+  presets.forEach(([sid,d,seg]) => setRoster(sid,wk,d,seg,true));
+}
+
+// ── Shared grid builder (returns HTML string) ──
+// mode: 'interactive' (checkboxes, staffId required) | 'readonly' (display dots)
+function buildScheduleGrid(staffId, wk, mode) {
+  const dates = getWeekDates(wk);
+  let html = '<table class="sched-grid-table"><thead><tr>';
+  html += '<th style="text-align:left;min-width:130px;">Shift</th>';
+  dates.forEach((date,i) => {
+    const tod = isToday(date);
+    html += `<th class="${tod?'today-th':''}">${DAYS[i]}<br><span style="font-size:10px;font-weight:400;opacity:0.75">${date.toLocaleDateString('en-AU',{day:'numeric',month:'short'})}</span>${tod?'<br><span style="font-size:9px;background:rgba(255,255,255,0.25);padding:1px 6px;border-radius:8px;">Today</span>':''}</th>`;
+  });
+  html += '<th style="background:#1a2033;min-width:64px;">Week<br>Total</th></tr></thead><tbody>';
+
+  SEGS.forEach(seg => {
+    html += '<tr>';
+    html += `<td><div class="seg-row-label"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${SEG_COLORS[seg]};flex-shrink:0"></span>${SEG_LABELS[seg]}</div></td>`;
+    let rowTotal = 0;
+    dates.forEach((date,dayIdx) => {
+      const checked = getRoster(staffId, wk, dayIdx, seg);
+      if (checked) rowTotal++;
+      const todClass = isToday(date) ? 'today-col' : '';
+      if (mode === 'interactive') {
+        html += `<td><div class="sched-cb-wrap ${todClass}"><input type="checkbox" class="sched-checkbox ${seg}" ${checked?'checked':''}
+          onchange="onSchedChange(${staffId},'${wk}',${dayIdx},'${seg}',this.checked)"></div></td>`;
+      } else {
+        html += `<td><div class="sched-cb-wrap ${todClass}" style="cursor:default">`;
+        html += checked ? `<span style="display:inline-block;width:18px;height:18px;border-radius:4px;background:${SEG_COLORS[seg]};"></span>` : `<span style="color:var(--border);font-size:16px;">—</span>`;
+        html += '</div></td>';
+      }
+    });
+    html += `<td class="sched-total-cell">${rowTotal}</td>`;
+    html += '</tr>';
+  });
+
+  // Totals row
+  html += '<tr style="background:var(--cream);">';
+  html += '<td><div class="seg-row-label" style="font-weight:700;color:var(--accent)">Day Total</div></td>';
+  let weekGrand = 0;
+  dates.forEach((date,dayIdx) => {
+    const dayTotal = SEGS.filter(seg=>getRoster(staffId,wk,dayIdx,seg)).length;
+    weekGrand += dayTotal;
+    html += `<td style="text-align:center;font-weight:700;font-size:15px;color:${dayTotal?'var(--accent)':'var(--muted)'};padding:8px;">${dayTotal||'—'}</td>`;
+  });
+  html += `<td style="text-align:center;font-family:'DM Serif Display',serif;font-size:24px;font-weight:700;color:var(--accent);background:rgba(44,95,46,0.08);border-left:2px solid var(--accent);">${weekGrand}</td>`;
+  html += '</tr></tbody></table>';
+  return html;
+}
+
+function onSchedChange(staffId, wk, dayIdx, seg, checked) {
+  setRoster(staffId, wk, dayIdx, seg, checked);
+  // Refresh the week-total badge if it's the staff's own schedule
+  if (staffId === 1 && wk === getWeekMonday(rosterWeekOffset)) {
+    refreshMyScheduleUI(wk);
+  }
+  // Cascade to admin views
+  if (wk === getWeekMonday(adminRosterWeekOffset)) renderAdminRoster();
+  if (wk === getWeekMonday(summaryWeekOffset)) renderRosterSummary();
+  if (wk === getWeekMonday(teamWeekOffset)) renderTeamRoster();
+}
+
+// ── MY SCHEDULE (Staff portal) ──
+function renderMyRoster() {
+  const wk = getWeekMonday(rosterWeekOffset);
+  const lbl = document.getElementById('my-roster-week-label');
+  if (lbl) lbl.textContent = formatWeekLabel(wk);
+  const gridWrap = document.getElementById('my-schedule-grid');
+  if (gridWrap) gridWrap.outerHTML = buildScheduleGrid(1, wk, 'interactive').replace('<table class="sched-grid-table">', '<table class="sched-grid-table" id="my-schedule-grid">');
+  // Fall back: just set innerHTML of parent
+  const parent = document.querySelector('#page-my-roster [style*="overflow-x:auto"]');
+  if (parent) parent.innerHTML = buildScheduleGrid(1, wk, 'interactive');
+  refreshMyScheduleUI(wk);
+}
+
+function refreshMyScheduleUI(wk) {
+  const dates = getWeekDates(wk);
+  const staffId = 1;
+  const weekTotal = countWeekTotal(staffId, wk);
+
+  // Week total badge
+  const badge = document.getElementById('my-week-total-badge');
+  if (badge) badge.textContent = weekTotal + ' shift' + (weekTotal!==1?'s':'') + ' this week';
+
+  // Day summary cards
+  const daySumEl = document.getElementById('my-day-summary');
+  if (daySumEl) {
+    daySumEl.innerHTML = dates.map((date,dayIdx) => {
+      const segsOn = SEGS.filter(seg=>getRoster(staffId,wk,dayIdx,seg));
+      const tod = isToday(date);
+      return `<div class="day-sum-card ${segsOn.length?'has-shifts':''} ${tod?'is-today':''}">
+        <div class="day-name">${DAYS[dayIdx]}</div>
+        <div class="day-date">${date.toLocaleDateString('en-AU',{day:'numeric',month:'short'})}</div>
+        <div class="shift-pips">
+          ${segsOn.length ? segsOn.map(seg=>`<div class="shift-pip ${seg}">${SEG_SHORT[seg]}</div>`).join('') : '<div class="shift-pip off">Off</div>'}
+        </div>
+        <div style="margin-top:6px;font-family:'DM Serif Display',serif;font-size:20px;color:${segsOn.length?'var(--accent)':'var(--muted)'};">${segsOn.length||''}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Segment totals
+  const segTotEl = document.getElementById('my-seg-totals');
+  if (segTotEl) {
+    const segData = SEGS.map(seg => ({
+      seg, count: dates.filter((_,d)=>getRoster(staffId,wk,d,seg)).length
+    }));
+    segTotEl.innerHTML = segData.map(s=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:12px 20px;background:var(--white);border:1.5px solid var(--border);border-radius:10px;min-width:160px;">
+        <div style="width:36px;height:36px;border-radius:8px;background:${SEG_COLORS[s.seg]};display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">
+          ${s.seg==='morn'?'🌅':s.seg==='arvo'?'☀️':'🌙'}
+        </div>
+        <div>
+          <div style="font-family:'DM Serif Display',serif;font-size:24px;font-weight:700;line-height:1;color:${SEG_COLORS[s.seg]}">${s.count}</div>
+          <div style="font-size:11px;color:var(--muted);font-weight:500;">${SEG_SHORT[s.seg]} shifts</div>
+        </div>
+      </div>`).join('') +
+      `<div style="display:flex;align-items:center;gap:10px;padding:12px 20px;background:var(--ink);border-radius:10px;min-width:160px;">
+        <div style="width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:18px;">📅</div>
+        <div>
+          <div style="font-family:'DM Serif Display',serif;font-size:24px;font-weight:700;line-height:1;color:white;">${weekTotal}</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.6);font-weight:500;">Total shifts</div>
+        </div>
+      </div>`;
+  }
+}
+
+function saveMyRoster() { showToast('Schedule saved for the week!', 'success'); }
+function changeWeek(dir) { rosterWeekOffset += dir; renderMyRoster(); }
+function changeWeekAdmin(dir) { adminRosterWeekOffset += dir; renderAdminRoster(); }
+function changeWeekSummary(dir) { summaryWeekOffset += dir; renderRosterSummary(); }
+function changeWeekTeam(dir) { teamWeekOffset += dir; renderTeamRoster(); }
+
+// ── ADMIN ROSTER — per-staff grids ──
+function renderAdminRoster() {
+  const wk = getWeekMonday(adminRosterWeekOffset);
+  const lbl = document.getElementById('admin-roster-week-label');
+  if (lbl) lbl.textContent = formatWeekLabel(wk);
+  const container = document.getElementById('admin-staff-grids');
+  if (!container) return;
+  container.innerHTML = STAFF.map(s => {
+    const weekTotal = countWeekTotal(s.id, wk);
+    return `<div class="staff-sched-card">
+      <div class="staff-sched-card-header">
+        <div class="staff-sched-card-name">
+          <div class="avatar" style="width:32px;height:32px;font-size:12px;">${s.name.split(' ').map(n=>n[0]).join('')}</div>
+          <div>
+            ${s.name}
+            <span class="role-tag">· ${s.role} · ${s.dept}</span>
+          </div>
+        </div>
+        <div class="week-total-chip ${weekTotal===0?'zero':''}">${weekTotal} shift${weekTotal!==1?'s':''} this week</div>
+      </div>
+      <div style="overflow-x:auto;">${buildScheduleGrid(s.id, wk, 'readonly')}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── ROSTER SUMMARY (Admin) ──
+function renderRosterSummary() {
+  const wk = getWeekMonday(summaryWeekOffset);
+  const lbl = document.getElementById('summary-roster-week-label');
+  if (lbl) lbl.textContent = formatWeekLabel(wk);
+  const dates = getWeekDates(wk);
+
+  // Stats
+  let totalShifts=0, staffWorking=new Set();
+  STAFF.forEach(s => {
+    const t = countWeekTotal(s.id,wk);
+    totalShifts += t;
+    if (t>0) staffWorking.add(s.id);
+  });
+  const avgShifts = staffWorking.size ? (totalShifts/staffWorking.size).toFixed(1) : 0;
+  let maxDay=0, maxDayIdx=0;
+  for (let d=0;d<7;d++) {
+    const c = STAFF.reduce((a,s)=>a+SEGS.filter(seg=>getRoster(s.id,wk,d,seg)).length,0);
+    if (c>maxDay){maxDay=c;maxDayIdx=d;}
+  }
+  const statsEl = document.getElementById('roster-summary-stats');
+  if (statsEl) statsEl.innerHTML = `
+    <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-value">${totalShifts}</div><div class="stat-label">Total Shifts Scheduled</div></div>
+    <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-value">${staffWorking.size}</div><div class="stat-label">Staff Working</div></div>
+    <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-value">${avgShifts}</div><div class="stat-label">Avg Shifts / Staff</div></div>
+    <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-value">${DAYS[maxDayIdx]}</div><div class="stat-label">Busiest Day (${maxDay} shifts)</div></div>`;
+
+  // Summary table
+  const tblEl = document.getElementById('roster-summary-table');
+  if (tblEl) {
+    let tbl = '<thead><tr>';
+    tbl += '<th style="text-align:left;padding:10px 14px;background:var(--cream);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em;">Staff Member</th>';
+    tbl += '<th style="text-align:center;padding:10px 8px;background:var(--cream);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em;min-width:50px;">🌅</th>';
+    tbl += '<th style="text-align:center;padding:10px 8px;background:var(--cream);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em;min-width:50px;">☀️</th>';
+    tbl += '<th style="text-align:center;padding:10px 8px;background:var(--cream);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em;min-width:50px;">🌙</th>';
+    dates.forEach((date,i) => {
+      tbl += `<th style="text-align:center;padding:10px 8px;background:${isToday(date)?'rgba(44,95,46,0.1)':'var(--cream)'};color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em;">${DAYS[i]}<br><span style="font-weight:400;font-size:9px">${date.toLocaleDateString('en-AU',{day:'numeric',month:'short'})}</span></th>`;
+    });
+    tbl += '<th style="text-align:center;padding:10px 8px;background:var(--ink);color:white;font-size:11px;text-transform:uppercase;letter-spacing:.07em;min-width:64px;">TOTAL</th>';
+    tbl += '</tr></thead><tbody>';
+
+    STAFF.forEach(s => {
+      const mCount = dates.filter((_,d)=>getRoster(s.id,wk,d,'morn')).length;
+      const aCount = dates.filter((_,d)=>getRoster(s.id,wk,d,'arvo')).length;
+      const nCount = dates.filter((_,d)=>getRoster(s.id,wk,d,'night')).length;
+      const wkTotal = mCount+aCount+nCount;
+      tbl += `<tr>
+        <td style="padding:10px 14px;border-bottom:1px solid var(--border);">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="avatar" style="width:28px;height:28px;font-size:10px;">${s.name.split(' ').map(n=>n[0]).join('')}</div>
+            <div><div style="font-weight:600;font-size:13px;">${s.name}</div><div style="font-size:11px;color:var(--muted);">${s.role} · ${s.dept}</div></div>
+          </div>
+        </td>
+        <td style="text-align:center;padding:10px 8px;border-bottom:1px solid var(--border);font-weight:700;color:#f59e0b;">${mCount||'—'}</td>
+        <td style="text-align:center;padding:10px 8px;border-bottom:1px solid var(--border);font-weight:700;color:#2980b9;">${aCount||'—'}</td>
+        <td style="text-align:center;padding:10px 8px;border-bottom:1px solid var(--border);font-weight:700;color:#6366f1;">${nCount||'—'}</td>`;
+      dates.forEach((date,dayIdx) => {
+        const segsOn = SEGS.filter(seg=>getRoster(s.id,wk,dayIdx,seg));
+        tbl += `<td style="text-align:center;padding:8px 4px;border-bottom:1px solid var(--border);background:${isToday(date)?'rgba(44,95,46,0.03)':''};">
+          ${segsOn.length ? segsOn.map(seg=>`<span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${SEG_COLORS[seg]};margin:1px;" title="${SEG_SHORT[seg]}"></span>`).join('') : '<span style="color:var(--border);">—</span>'}
+        </td>`;
+      });
+      tbl += `<td style="text-align:center;padding:10px 8px;border-bottom:1px solid var(--border);font-family:'DM Serif Display',serif;font-size:20px;font-weight:700;color:${wkTotal?'var(--accent)':'var(--muted)'};background:rgba(44,95,46,0.04);border-left:2px solid ${wkTotal?'var(--accent)':'var(--border)'};">${wkTotal}</td>`;
+      tbl += '</tr>';
+    });
+
+    // Grand totals row
+    const mTot = STAFF.reduce((a,s)=>a+dates.filter((_,d)=>getRoster(s.id,wk,d,'morn')).length,0);
+    const aTot = STAFF.reduce((a,s)=>a+dates.filter((_,d)=>getRoster(s.id,wk,d,'arvo')).length,0);
+    const nTot = STAFF.reduce((a,s)=>a+dates.filter((_,d)=>getRoster(s.id,wk,d,'night')).length,0);
+    tbl += `<tr style="background:var(--cream);">
+      <td style="padding:10px 14px;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);">TOTALS</td>
+      <td style="text-align:center;padding:10px 8px;font-weight:700;color:#f59e0b;">${mTot}</td>
+      <td style="text-align:center;padding:10px 8px;font-weight:700;color:#2980b9;">${aTot}</td>
+      <td style="text-align:center;padding:10px 8px;font-weight:700;color:#6366f1;">${nTot}</td>`;
+    dates.forEach((_,dayIdx) => {
+      const dayTotal = STAFF.reduce((a,s)=>a+SEGS.filter(seg=>getRoster(s.id,wk,dayIdx,seg)).length,0);
+      tbl += `<td style="text-align:center;padding:10px 8px;font-weight:700;color:var(--accent);">${dayTotal||'—'}</td>`;
+    });
+    tbl += `<td style="text-align:center;padding:10px 8px;font-family:'DM Serif Display',serif;font-size:22px;font-weight:700;color:var(--accent);background:rgba(44,95,46,0.08);border-left:2px solid var(--accent);">${totalShifts}</td>`;
+    tbl += '</tr></tbody>';
+    tblEl.innerHTML = tbl;
+  }
+
+  // Daily coverage cards
+  const covEl = document.getElementById('daily-coverage-grid');
+  if (covEl) {
+    covEl.innerHTML = dates.map((date,d) => {
+      const mC=STAFF.reduce((a,s)=>a+(getRoster(s.id,wk,d,'morn')?1:0),0);
+      const aC=STAFF.reduce((a,s)=>a+(getRoster(s.id,wk,d,'arvo')?1:0),0);
+      const nC=STAFF.reduce((a,s)=>a+(getRoster(s.id,wk,d,'night')?1:0),0);
+      const tot=mC+aC+nC;
+      const tod=isToday(date);
+      return `<div style="background:${tot?'var(--white)':'var(--cream)'};border:1.5px solid ${tod?'var(--accent)':'var(--border)'};border-radius:10px;padding:12px;text-align:center;">
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px;">${DAYS[d]}</div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:10px;">${date.toLocaleDateString('en-AU',{day:'numeric',month:'short'})}</div>
+        <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:2px 6px;background:#fff3cd;border-radius:4px;"><span>🌅 Morn</span><strong style="color:#856404">${mC}</strong></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:2px 6px;background:#cce5ff;border-radius:4px;"><span>☀️ Arvo</span><strong style="color:#004085">${aC}</strong></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:2px 6px;background:#e2d9f3;border-radius:4px;"><span>🌙 Night</span><strong style="color:#4a235a">${nC}</strong></div>
+        </div>
+        <div style="font-family:'DM Serif Display',serif;font-size:26px;color:${tot?'var(--accent)':'var(--muted)'};">${tot}</div>
+        <div style="font-size:10px;color:var(--muted);">shifts</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ── TEAM ROSTER (Staff view — read only) ──
+function renderTeamRoster() {
+  const wk = getWeekMonday(teamWeekOffset);
+  const lbl = document.getElementById('team-roster-week-label');
+  if (lbl) lbl.textContent = formatWeekLabel(wk);
+  const dates = getWeekDates(wk);
+  const tblEl = document.getElementById('team-roster-table');
+  if (!tblEl) return;
+
+  let tbl = '<thead><tr>';
+  tbl += '<th style="text-align:left;min-width:160px;">Staff Member</th>';
+  dates.forEach((date,i) => {
+    const tod = isToday(date);
+    tbl += `<th style="text-align:center;${tod?'background:var(--accent);':''}min-width:80px;">${DAYS[i]}<br><span style="font-size:10px;font-weight:400;opacity:.8">${date.toLocaleDateString('en-AU',{day:'numeric',month:'short'})}</span></th>`;
+  });
+  tbl += '<th style="text-align:center;min-width:60px;">Total</th></tr></thead><tbody>';
+
+  STAFF.forEach(s => {
+    tbl += `<tr><td style="padding:10px 12px;border-bottom:1px solid var(--border);">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="avatar" style="width:28px;height:28px;font-size:10px;">${s.name.split(' ').map(n=>n[0]).join('')}</div>
+        <div><div style="font-weight:600;font-size:13px;">${s.name}</div><div style="font-size:11px;color:var(--muted);">${s.role}</div></div>
+      </div></td>`;
+    let wkTotal=0;
+    dates.forEach((_,dayIdx) => {
+      const segsOn = SEGS.filter(seg=>getRoster(s.id,wk,dayIdx,seg));
+      wkTotal += segsOn.length;
+      tbl += `<td style="text-align:center;padding:8px 4px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);">
+        ${segsOn.length ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:center;">${segsOn.map(seg=>`<div class="shift-pip ${seg}">${SEG_SHORT[seg]}</div>`).join('')}</div>` : '<span style="color:var(--border);">—</span>'}
+      </td>`;
+    });
+    tbl += `<td style="text-align:center;padding:8px;border-bottom:1px solid var(--border);">
+      <span style="font-family:'DM Serif Display',serif;font-size:20px;font-weight:700;color:${wkTotal?'var(--accent)':'var(--muted)'};">${wkTotal}</span>
+    </td></tr>`;
+  });
+
+  // Totals
+  tbl += '<tr style="background:var(--cream);"><td style="padding:10px 12px;font-weight:700;font-size:12px;text-transform:uppercase;color:var(--muted);">Daily Total</td>';
+  dates.forEach((_,dayIdx) => {
+    const tot = STAFF.reduce((a,s)=>a+SEGS.filter(seg=>getRoster(s.id,wk,dayIdx,seg)).length,0);
+    tbl += `<td style="text-align:center;padding:10px 4px;font-weight:700;color:var(--accent);">${tot||'—'}</td>`;
+  });
+  const grandTot = STAFF.reduce((a,s)=>a+countWeekTotal(s.id,wk),0);
+  tbl += `<td style="text-align:center;font-family:'DM Serif Display',serif;font-size:20px;color:var(--accent);font-weight:700;">${grandTot}</td></tr></tbody>`;
+  tblEl.innerHTML = tbl;
+}
+
+// ── DEPARTMENT EDITING ──
+function openEditDeptModal(staffId) {
+  const s = STAFF.find(x=>x.id===staffId);
+  if (!s) return;
+  document.getElementById('edit-dept-staff-id').value = staffId;
+  document.getElementById('edit-dept-staff-name').textContent = 'Editing: ' + s.name;
+  document.getElementById('edit-dept-name').value = s.name;
+  document.getElementById('edit-dept-role').value = s.role;
+  document.getElementById('edit-dept-select').value = s.dept;
+  document.getElementById('edit-dept-status').value = String(s.active);
+  document.getElementById('edit-dept-modal').classList.add('open');
+}
+
+function saveStaffDept() {
+  const id = parseInt(document.getElementById('edit-dept-staff-id').value);
+  const s = STAFF.find(x=>x.id===id);
+  if (!s) return;
+  s.name = document.getElementById('edit-dept-name').value.trim() || s.name;
+  s.role = document.getElementById('edit-dept-role').value.trim() || s.role;
+  s.dept = document.getElementById('edit-dept-select').value;
+  s.active = document.getElementById('edit-dept-status').value === 'true';
+  closeModal('edit-dept-modal');
+  renderStaffTable();
+  renderAdminRoster();
+  renderRosterSummary();
+  showToast(s.name + ' details updated.', 'success');
+}
+
+// Hook into init functions
+const _origInitAdmin = initAdminPages;
+function initAdminPages() {
+  _origInitAdmin();
+  renderAdminRoster();
+  renderRosterSummary();
+}
+const _origInitStaff = initStaffPages;
+function initStaffPages() {
+  _origInitStaff();
+  renderMyRoster();
+  renderTeamRoster();
+}
+
+// Seed demo roster data
+initRosterData();
+
+// Load default template
+document.getElementById("notes-editor").value = TEMPLATES["team-meeting"].content;
+
+// ══════════════════════════════════════════════
+// CHECKLIST SYSTEM
+// ══════════════════════════════════════════════
+
+// Data structure
+let CL_CATEGORIES = [
+  {
+    id: 1, name: 'Onboarding', emoji: '🎯', desc: 'Tasks every new staff member must complete', assigned: 'all',
+    items: [
+      { id: 101, title: 'Read Staff Handbook', desc: 'Review the full staff handbook and policies document.', priority: 'high', due: '', done: false },
+      { id: 102, title: 'Complete HR Induction Form', desc: 'Submit your completed induction paperwork to HR.', priority: 'high', due: '', done: false },
+      { id: 103, title: 'Set up staff email account', desc: 'Contact IT to activate your organisation email.', priority: 'med', due: '', done: true },
+      { id: 104, title: 'Meet your buddy / mentor', desc: 'Arrange a 30-min coffee with your assigned buddy.', priority: 'low', due: '', done: false },
+    ]
+  },
+  {
+    id: 2, name: 'Safety & Compliance', emoji: '🦺', desc: 'Mandatory WHS and compliance tasks', assigned: 'all',
+    items: [
+      { id: 201, title: 'Complete Manual Handling Training', desc: 'Attend or complete online manual handling module.', priority: 'high', due: getDateDaysAhead(7), done: false },
+      { id: 202, title: 'Review Emergency Evacuation Procedure', desc: 'Familiarise yourself with the evacuation map and procedures.', priority: 'high', due: getDateDaysAhead(3), done: false },
+      { id: 203, title: 'Submit PPE Checklist', desc: 'Confirm your PPE is in good condition and report any issues.', priority: 'med', due: '', done: true },
+    ]
+  },
+  {
+    id: 3, name: 'Monthly Tasks', emoji: '📅', desc: 'Recurring tasks due each month', assigned: 'all',
+    items: [
+      { id: 301, title: 'Complete timesheet for the month', desc: 'Ensure all hours are logged accurately before payroll cutoff.', priority: 'high', due: getDateDaysAhead(5), done: false },
+      { id: 302, title: 'Submit CPD hours log', desc: 'Record any professional development hours completed this month.', priority: 'med', due: '', done: false },
+    ]
+  },
+];
+
+// Per-staff completion state: { staffId: { itemId: true/false } }
+const CL_COMPLETIONS = {};
+// Pre-populate demo completions for Sarah (id=1)
+CL_COMPLETIONS[1] = { 101: false, 102: false, 103: true, 104: false, 201: false, 202: false, 203: true, 301: false, 302: false };
+// James (id=2) — mostly done
+CL_COMPLETIONS[2] = { 101: true, 102: true, 103: true, 104: true, 201: true, 202: false, 203: true, 301: true, 302: false };
+// Alice (id=3)
+CL_COMPLETIONS[3] = { 101: true, 102: true, 103: true, 104: false, 201: false, 202: false, 203: false, 301: false, 302: false };
+
+let selectedEmoji = '📋';
+let _clNextCatId = 10;
+let _clNextItemId = 1000;
+
+function getDateDaysAhead(n) {
+  const d = new Date(); d.setDate(d.getDate() + n);
+  return d.toISOString().slice(0,10);
+}
+
+function getStaffCompletion(staffId, itemId) {
+  if (!CL_COMPLETIONS[staffId]) CL_COMPLETIONS[staffId] = {};
+  // Use item's own done flag for demo (Sarah=1) else from CL_COMPLETIONS
+  if (staffId === 1) return CL_COMPLETIONS[1][itemId] || false;
+  return CL_COMPLETIONS[staffId]?.[itemId] || false;
+}
+
+function setStaffCompletion(staffId, itemId, val) {
+  if (!CL_COMPLETIONS[staffId]) CL_COMPLETIONS[staffId] = {};
+  CL_COMPLETIONS[staffId][itemId] = val;
+}
+
+// ── ADMIN: render category management ──
+function renderAdminChecklists() {
+  const container = document.getElementById('admin-checklist-categories');
+  if (!container) return;
+  if (CL_CATEGORIES.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:48px;color:var(--muted)"><div style="font-size:48px;margin-bottom:12px">📋</div><div style="font-weight:600;font-size:16px;margin-bottom:6px">No checklist categories yet</div><div style="font-size:13px">Click "New Category" to get started.</div></div>';
+    return;
+  }
+  container.innerHTML = CL_CATEGORIES.map(cat => {
+    const allItems = cat.items.length;
+    const assignedLabel = cat.assigned === 'all' ? 'All Staff' : cat.assigned.charAt(0).toUpperCase() + cat.assigned.slice(1) + ' Only';
+    return `
+    <div class="admin-cat-card">
+      <div class="admin-cat-card-header">
+        <div class="admin-cat-card-title">
+          <span style="font-size:22px">${cat.emoji}</span>
+          <div>
+            <div>${cat.name}</div>
+            ${cat.desc ? `<div style="font-size:12px;font-weight:400;color:var(--muted);margin-top:2px">${cat.desc}</div>` : ''}
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="cl-badge cat-tag">👥 ${assignedLabel}</span>
+          <span class="cl-badge cat-tag">${allItems} item${allItems!==1?'s':''}</span>
+          <button class="btn btn-secondary btn-sm" onclick="openEditCategoryModal(${cat.id})">✏️ Edit</button>
+          <button class="btn btn-secondary btn-sm" style="color:var(--danger)" onclick="deleteCategory(${cat.id})">🗑️</button>
+        </div>
+      </div>
+      ${cat.items.map(item => `
+        <div class="admin-item-row">
+          <div class="admin-item-info">
+            <div class="admin-item-name">${item.title}</div>
+            <div class="admin-item-meta">
+              ${item.desc ? item.desc.slice(0,80) + (item.desc.length>80?'…':'') : '—'}
+              &nbsp;·&nbsp;
+              <span class="cl-badge priority-${item.priority}" style="display:inline">${item.priority==='high'?'🔴 High':item.priority==='med'?'🟡 Medium':'🟢 Low'}</span>
+              ${item.due ? '&nbsp;· Due: '+item.due : ''}
+            </div>
+          </div>
+          <div class="admin-item-actions">
+            <button class="icon-btn" onclick="openEditItemModal(${cat.id},${item.id})" title="Edit">✏️</button>
+            <button class="icon-btn danger" onclick="deleteItem(${cat.id},${item.id})" title="Delete">🗑️</button>
+          </div>
+        </div>`).join('')}
+      <div class="add-item-row">
+        <input type="text" placeholder="+ Quick add item to ${cat.name}…" id="quick-item-${cat.id}"
+          onkeydown="if(event.key==='Enter')quickAddItem(${cat.id})">
+        <button class="btn btn-secondary btn-sm" onclick="quickAddItem(${cat.id})">Add</button>
+        <button class="btn btn-gold btn-sm" onclick="openAddItemModal(${cat.id},'${cat.name}')">+ Full Item</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── ADMIN: Completion tracker ──
+function renderChecklistTracker() {
+  const allItems = CL_CATEGORIES.flatMap(c => c.items);
+  const totalItems = allItems.length;
+
+  // Stats
+  let totalDone = 0, fullyDone = 0;
+  STAFF.forEach(s => {
+    const done = allItems.filter(it => getStaffCompletion(s.id, it.id)).length;
+    totalDone += done;
+    if (done === totalItems) fullyDone++;
+  });
+  const overallPct = totalItems && STAFF.length ? Math.round((totalDone / (totalItems * STAFF.length)) * 100) : 0;
+  const el = document.getElementById('cl-tracker-stats');
+  if (el) el.innerHTML = `
+    <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-value">${CL_CATEGORIES.length}</div><div class="stat-label">Categories</div></div>
+    <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-value">${totalItems}</div><div class="stat-label">Total Tasks</div></div>
+    <div class="stat-card"><div class="stat-icon">🏆</div><div class="stat-value">${fullyDone}</div><div class="stat-label">Staff Fully Complete</div></div>
+    <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-value">${overallPct}%</div><div class="stat-label">Overall Completion</div></div>`;
+
+  // Table
+  const thead = document.getElementById('cl-tracker-table')?.querySelector('thead tr');
+  const tbody = document.getElementById('cl-tracker-tbody');
+  if (!thead || !tbody) return;
+  // Rebuild header with category columns
+  thead.innerHTML = '<th>Staff Member</th><th>Role</th>' +
+    CL_CATEGORIES.map(c => `<th style="text-align:center">${c.emoji} ${c.name}</th>`).join('') +
+    '<th style="text-align:center">Overall</th>';
+
+  tbody.innerHTML = STAFF.map(s => {
+    const catCols = CL_CATEGORIES.map(cat => {
+      const done = cat.items.filter(it => getStaffCompletion(s.id, it.id)).length;
+      const total = cat.items.length;
+      const pct = total ? Math.round((done/total)*100) : 0;
+      const color = pct===100 ? '#28a745' : pct>=50 ? 'var(--info)' : 'var(--danger)';
+      return `<td style="text-align:center">
+        <div style="font-weight:700;font-size:13px;color:${color}">${done}/${total}</div>
+        <div style="height:4px;background:var(--border);border-radius:2px;margin-top:4px;max-width:60px;margin-left:auto;margin-right:auto">
+          <div style="height:100%;width:${pct}%;background:${color};border-radius:2px"></div>
+        </div>
+      </td>`;
+    }).join('');
+    const allDone = allItems.filter(it => getStaffCompletion(s.id, it.id)).length;
+    const pct = totalItems ? Math.round((allDone/totalItems)*100) : 0;
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar" style="width:28px;height:28px;font-size:10px">${s.name.split(' ').map(n=>n[0]).join('')}</div>
+        <span style="font-weight:600">${s.name}</span>
+      </div></td>
+      <td style="color:var(--muted)">${s.role}</td>
+      ${catCols}
+      <td style="text-align:center">
+        <span style="font-weight:700;font-size:14px;color:${pct===100?'#28a745':pct>=50?'var(--ink)':'var(--danger)'}">${pct}%</span>
+        <div style="height:5px;background:var(--border);border-radius:3px;margin-top:4px;max-width:70px;margin-left:auto;margin-right:auto">
+          <div style="height:100%;width:${pct}%;background:${pct===100?'#28a745':pct>=50?'var(--accent)':'var(--danger)'};border-radius:3px"></div>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── STAFF: My Checklists ──
+function renderMyChecklists() {
+  const staffId = 1; // Sarah Johnson in demo
+  const allItems = CL_CATEGORIES.flatMap(c => c.items);
+  const totalItems = allItems.length;
+  const doneItems = allItems.filter(it => getStaffCompletion(staffId, it.id)).length;
+  const pendingItems = totalItems - doneItems;
+  const pct = totalItems ? Math.round((doneItems/totalItems)*100) : 0;
+
+  const statsEl = document.getElementById('my-cl-stats');
+  if (statsEl) statsEl.innerHTML = `
+    <div class="stat-card" style="text-align:center">
+      <div style="font-size:32px;margin-bottom:6px">📋</div>
+      <div class="stat-value">${totalItems}</div>
+      <div class="stat-label">Total Tasks</div>
+    </div>
+    <div class="stat-card" style="text-align:center">
+      <div style="font-size:32px;margin-bottom:6px">✅</div>
+      <div class="stat-value" style="color:#28a745">${doneItems}</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-card" style="text-align:center">
+      <div style="font-size:32px;margin-bottom:6px">⏳</div>
+      <div class="stat-value" style="color:var(--danger)">${pendingItems}</div>
+      <div class="stat-label">Remaining</div>
+    </div>`;
+
+  // Update badge
+  const badge = document.getElementById('checklist-pending-badge');
+  if (badge) badge.textContent = pendingItems;
+
+  const container = document.getElementById('my-checklist-categories');
+  if (!container) return;
+
+  // Overall progress bar
+  let html = `<div class="card" style="margin-bottom:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div style="font-weight:700;font-size:14px">Overall Progress</div>
+      <div style="font-weight:700;font-size:18px;color:${pct===100?'#28a745':'var(--accent)'};">${pct}%</div>
+    </div>
+    <div style="height:10px;background:var(--border);border-radius:5px;overflow:hidden">
+      <div style="height:100%;width:${pct}%;background:${pct===100?'#28a745':'var(--accent)'};border-radius:5px;transition:width 0.4s"></div>
+    </div>
+    ${pct===100?'<div style="margin-top:10px;color:#28a745;font-weight:600;font-size:13px">🎉 All tasks complete! Great work.</div>':''}
+  </div>`;
+
+  CL_CATEGORIES.forEach(cat => {
+    // Filter by assignment (in demo all staff = all)
+    const catItems = cat.items;
+    const catDone = catItems.filter(it => getStaffCompletion(staffId, it.id)).length;
+    const catPct = catItems.length ? Math.round((catDone/catItems.length)*100) : 0;
+    const catId = 'cat-collapse-' + cat.id;
+
+    html += `<div class="cat-block">
+      <div class="cat-header" onclick="toggleCatCollapse('${catId}',this)">
+        <div class="cat-header-left">
+          <span class="cat-emoji">${cat.emoji}</span>
+          <div>
+            <div class="cat-name">${cat.name}</div>
+            ${cat.desc ? `<div style="font-size:11px;color:var(--muted);font-weight:400;margin-top:1px">${cat.desc}</div>` : ''}
+          </div>
+        </div>
+        <div class="cat-progress-wrap">
+          <div class="cat-progress-bar"><div class="cat-progress-fill" style="width:${catPct}%"></div></div>
+          <div class="cat-progress-text">${catDone}/${catItems.length}</div>
+          <span class="cat-chevron">▼</span>
+        </div>
+      </div>
+      <div class="cat-items" id="${catId}">
+        ${catItems.map(item => {
+          const done = getStaffCompletion(staffId, item.id);
+          const isDueSoon = item.due && (new Date(item.due) - new Date()) < 3*24*60*60*1000 && !done;
+          return `<div class="checklist-item ${done?'done':''}" id="cli-${item.id}">
+            <input type="checkbox" class="cl-check" ${done?'checked':''}
+              onchange="toggleMyItem(${staffId},${item.id},this.checked,${cat.id})">
+            <div class="cl-body">
+              <div class="cl-title">${item.title}</div>
+              ${item.desc ? `<div class="cl-desc">${item.desc}</div>` : ''}
+              <div class="cl-meta">
+                <span class="cl-badge priority-${item.priority}">${item.priority==='high'?'🔴 High':item.priority==='med'?'🟡 Medium':'🟢 Low'}</span>
+                ${item.due ? `<span class="cl-due ${isDueSoon?'cl-badge due-soon':''}">📅 ${item.due}</span>` : ''}
+                ${isDueSoon ? '<span class="cl-badge due-soon">Due Soon!</span>' : ''}
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function toggleCatCollapse(id, headerEl) {
+  const el = document.getElementById(id);
+  const chevron = headerEl.querySelector('.cat-chevron');
+  if (el.classList.contains('collapsed')) {
+    el.classList.remove('collapsed');
+    chevron.classList.add('open');
+  } else {
+    el.classList.add('collapsed');
+    chevron.classList.remove('open');
+  }
+}
+
+function toggleMyItem(staffId, itemId, checked, catId) {
+  setStaffCompletion(staffId, itemId, checked);
+  const row = document.getElementById('cli-' + itemId);
+  if (row) row.classList.toggle('done', checked);
+  // Re-render progress bars without full re-render
+  renderMyChecklists();
+  // Also refresh admin tracker if visible
+  renderChecklistTracker();
+}
+
+// ── ADMIN: Category modal ──
+function openAddCategoryModal() {
+  document.getElementById('cat-modal-title').textContent = '📁 New Category';
+  document.getElementById('edit-cat-id').value = '';
+  document.getElementById('cat-name').value = '';
+  document.getElementById('cat-emoji').value = '';
+  document.getElementById('cat-desc').value = '';
+  document.getElementById('cat-assigned').value = 'all';
+  selectedEmoji = '📋';
+  document.getElementById('add-category-modal').classList.add('open');
+}
+
+function openEditCategoryModal(catId) {
+  const cat = CL_CATEGORIES.find(c => c.id === catId);
+  if (!cat) return;
+  document.getElementById('cat-modal-title').textContent = '✏️ Edit Category';
+  document.getElementById('edit-cat-id').value = catId;
+  document.getElementById('cat-name').value = cat.name;
+  document.getElementById('cat-emoji').value = cat.emoji;
+  document.getElementById('cat-desc').value = cat.desc;
+  document.getElementById('cat-assigned').value = cat.assigned;
+  selectedEmoji = cat.emoji;
+  document.getElementById('add-category-modal').classList.add('open');
+}
+
+function pickEmoji(el) {
+  selectedEmoji = el.textContent.trim();
+  document.getElementById('cat-emoji').value = selectedEmoji;
+  document.querySelectorAll('#emoji-picker span').forEach(s => s.style.background = '');
+  el.style.background = 'var(--accent)';
+  el.style.color = 'white';
+}
+
+function saveCategory() {
+  const name = document.getElementById('cat-name').value.trim();
+  if (!name) { showToast('Please enter a category name.', 'info'); return; }
+  const emoji = document.getElementById('cat-emoji').value.trim() || selectedEmoji || '📋';
+  const editId = parseInt(document.getElementById('edit-cat-id').value);
+  if (editId) {
+    const cat = CL_CATEGORIES.find(c => c.id === editId);
+    if (cat) { cat.name = name; cat.emoji = emoji; cat.desc = document.getElementById('cat-desc').value; cat.assigned = document.getElementById('cat-assigned').value; }
+    showToast('Category updated.', 'success');
+  } else {
+    CL_CATEGORIES.push({ id: ++_clNextCatId, name, emoji, desc: document.getElementById('cat-desc').value, assigned: document.getElementById('cat-assigned').value, items: [] });
+    showToast('Category created!', 'success');
+  }
+  closeModal('add-category-modal');
+  renderAdminChecklists();
+  renderChecklistTracker();
+  renderMyChecklists();
+}
+
+function deleteCategory(catId) {
+  CL_CATEGORIES = CL_CATEGORIES.filter(c => c.id !== catId);
+  renderAdminChecklists();
+  renderChecklistTracker();
+  renderMyChecklists();
+  showToast('Category deleted.', 'info');
+}
+
+// ── ADMIN: Item modal ──
+function openAddItemModal(catId, catName) {
+  document.getElementById('item-modal-title').textContent = '✅ New Checklist Item';
+  document.getElementById('item-cat-name-display').textContent = catName;
+  document.getElementById('edit-item-id').value = '';
+  document.getElementById('edit-item-cat-id').value = catId;
+  document.getElementById('item-title').value = '';
+  document.getElementById('item-desc').value = '';
+  document.getElementById('item-priority').value = 'med';
+  document.getElementById('item-due').value = '';
+  document.getElementById('add-item-modal').classList.add('open');
+}
+
+function openEditItemModal(catId, itemId) {
+  const cat = CL_CATEGORIES.find(c => c.id === catId);
+  const item = cat?.items.find(i => i.id === itemId);
+  if (!item) return;
+  document.getElementById('item-modal-title').textContent = '✏️ Edit Item';
+  document.getElementById('item-cat-name-display').textContent = cat.name;
+  document.getElementById('edit-item-id').value = itemId;
+  document.getElementById('edit-item-cat-id').value = catId;
+  document.getElementById('item-title').value = item.title;
+  document.getElementById('item-desc').value = item.desc;
+  document.getElementById('item-priority').value = item.priority;
+  document.getElementById('item-due').value = item.due;
+  document.getElementById('add-item-modal').classList.add('open');
+}
+
+function saveItem() {
+  const title = document.getElementById('item-title').value.trim();
+  if (!title) { showToast('Please enter a task title.', 'info'); return; }
+  const catId = parseInt(document.getElementById('edit-item-cat-id').value);
+  const editId = parseInt(document.getElementById('edit-item-id').value);
+  const cat = CL_CATEGORIES.find(c => c.id === catId);
+  if (!cat) return;
+  const itemData = { title, desc: document.getElementById('item-desc').value.trim(), priority: document.getElementById('item-priority').value, due: document.getElementById('item-due').value, done: false };
+  if (editId) {
+    const idx = cat.items.findIndex(i => i.id === editId);
+    if (idx > -1) { cat.items[idx] = { ...cat.items[idx], ...itemData }; }
+    showToast('Item updated.', 'success');
+  } else {
+    cat.items.push({ id: ++_clNextItemId, ...itemData });
+    showToast('Item added!', 'success');
+  }
+  closeModal('add-item-modal');
+  renderAdminChecklists();
+  renderChecklistTracker();
+  renderMyChecklists();
+}
+
+function deleteItem(catId, itemId) {
+  const cat = CL_CATEGORIES.find(c => c.id === catId);
+  if (cat) cat.items = cat.items.filter(i => i.id !== itemId);
+  renderAdminChecklists();
+  renderChecklistTracker();
+  renderMyChecklists();
+  showToast('Item removed.', 'info');
+}
+
+function quickAddItem(catId) {
+  const input = document.getElementById('quick-item-' + catId);
+  const title = input.value.trim();
+  if (!title) return;
+  const cat = CL_CATEGORIES.find(c => c.id === catId);
+  if (cat) { cat.items.push({ id: ++_clNextItemId, title, desc: '', priority: 'med', due: '', done: false }); }
+  input.value = '';
+  renderAdminChecklists();
+  renderChecklistTracker();
+  renderMyChecklists();
+  showToast('Task added!', 'success');
+}
+
+// Hook into init functions
+const _origInitAdmin2 = initAdminPages;
+function initAdminPages() {
+  _origInitAdmin2();
+  renderAdminChecklists();
+  renderChecklistTracker();
+}
+const _origInitStaff2 = initStaffPages;
+function initStaffPages() {
+  _origInitStaff2();
+  renderMyChecklists();
+}
+</script>
+</body>
+</html>
